@@ -9,6 +9,9 @@
 //   keepPlaying: boolean,  escolheu "Continuar jogando" após vencer?
 //   over: boolean,         derrota: grade cheia e sem fusões possíveis
 //   previous: { grid, score, won, over } | null   jogada anterior (desfazer)
+//   id: string             identifica a partida (para as estatísticas não
+//                          contarem a mesma partida duas vezes). Jogos salvos
+//                          antes das estatísticas não têm id; o main.js cria um.
 // }
 //
 // Todas as funções devolvem um estado NOVO; o antigo nunca é modificado.
@@ -43,8 +46,16 @@ export function newGame(rng, size = GRID_SIZE) {
     keepPlaying: false,
     over: false,
     previous: null,
+    // Sorteado DEPOIS das peças: assim a mesma seed continua gerando as
+    // mesmas peças iniciais de antes.
+    id: createGameId(rng),
   };
   return { state, spawned };
+}
+
+/** Identificador curto e aleatório de partida, ex.: "1k3x9za". */
+export function createGameId(rng) {
+  return Math.floor(rng() * 4294967296).toString(36);
 }
 
 /** A tela de vitória deve aparecer? (venceu e ainda não escolheu continuar) */

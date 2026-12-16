@@ -44,6 +44,8 @@ export function isValidState(state) {
     typeof state.won === 'boolean' &&
     typeof state.keepPlaying === 'boolean' &&
     typeof state.over === 'boolean' &&
-    isValidPrevious(state.previous, state.size)
+    isValidPrevious(state.previous, state.size) &&
+    // id é opcional: jogos salvos antes das estatísticas não têm.
+    (state.id === undefined || (typeof state.id === 'string' && state.id.length > 0))
   );
 }

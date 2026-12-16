@@ -15,14 +15,17 @@ import {
   applyMove,
   canUndo,
   continuePlaying,
+  createGameId,
   isWinScreen,
   newGame,
   undo,
 } from './logic/game.js';
+import { maxTile, recordGame, updateBestTile } from './logic/stats.js';
 import { createRng, randomSeed } from './logic/random.js';
 import { createBoard } from './ui/board.js';
 import { createHud } from './ui/hud.js';
 import { createOverlay } from './ui/overlay.js';
+import { createStatsPanel } from './ui/statsPanel.js';
 import { SLIDE_MS } from './ui/motion.js';
 import { DEFAULT_THEME, applyTheme, isValidTheme, setupModeToggle, setupThemeSelect } from './ui/theme.js';
 import { listenKeyboard } from './input/keyboard.js';
@@ -32,12 +35,14 @@ import {
   loadGame,
   loadGridSize,
   loadModePreference,
+  loadStats,
   loadTheme,
   migrateOldSaves,
   saveBestScore,
   saveGame,
   saveGridSize,
   saveModePreference,
+  saveStats,
   saveTheme,
 } from './storage/storage.js';
 
@@ -77,9 +82,10 @@ const overlay = createOverlay(
   },
 );
 
-// Estado atual e recorde do tamanho atual. São preenchidos por loadSize().
+// Estado atual, recorde e estatísticas do tamanho atual (preenchidos por loadSize).
 let state;
 let bestScore;
+let stats;
 
 const initialSize = loadGridSize();
 const board = createBoard(
@@ -93,9 +99,18 @@ const board = createBoard(
  */
 function loadSize(size) {
   state = loadGame(size) ?? newGame(rng, size).state;
+  // Jogos salvos antes das estatísticas não têm id: ganham um agora.
+  if (!state.id) state = { ...state, id: createGameId(rng) };
   saveGame(state); // assim recarregar antes da 1ª jogada mantém as mesmas peças
   // O recorde nunca pode ser menor que a pontuação da partida retomada.
   bestScore = Math.max(loadBestScore(size), state.score);
+  stats = updateBestTile(loadStats(size), maxTile(state.grid));
+}
+
+/** Conta a partida atual nas estatísticas (seguro chamar mais de uma vez). */
+function recordCurrentGame() {
+  stats = recordGame(stats, { id: state.id, score: state.score, won: state.won });
+  saveStats(state.size, stats);
 }
 loadSize(initialSize);
 
@@ -104,6 +119,8 @@ let overlayTimer = null;
 
 // ------------------------------ Ações ------------------------------
 function startNewGame() {
+  // A partida abandonada conta se o jogador chegou a fazer pontos nela.
+  if (state.score > 0) recordCurrentGame();
   const { state: fresh, spawned } = newGame(rng, state.size);
   state = fresh;
   saveGame(state);
@@ -120,6 +137,10 @@ function handleDirection(direction) {
   state = result.state;
   updateBestScore();
   saveGame(state);
+
+  stats = updateBestTile(stats, maxTile(state.grid));
+  if (state.over) recordCurrentGame(); // derrota: a partida terminou
+  else saveStats(state.size, stats);
 
   board.animateMove(result, state.grid);
   hud.showScoreGain(result.points);
@@ -200,6 +221,15 @@ function setupSizeSelect(select, currentSize, onChange) {
   select.value = String(currentSize);
   select.addEventListener('change', () => onChange(Number(select.value)));
 }
+
+createStatsPanel(
+  {
+    dialog: document.getElementById('stats-dialog'),
+    openButton: document.getElementById('stats-open'),
+    title: document.getElementById('stats-title'),
+  },
+  () => ({ size: state.size, stats, bestScore }),
+);
 
 document.getElementById('new-game').addEventListener('click', startNewGame);
 document.getElementById('undo').addEventListener('click', handleUndo);

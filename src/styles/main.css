@@ -383,6 +383,79 @@ body {
   gap: 8px;
 }
 
+/* ------------------------ Painel de estatísticas ------------------------ */
+
+.footer {
+  display: flex;
+  justify-content: center;
+}
+
+.dialog {
+  width: min(92vw, 360px);
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel-bg);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.dialog-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.stats-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.stats-list > div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.stats-list .stats-wide {
+  grid-column: 1 / -1;
+}
+
+.stats-list dt {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stats-list dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-note {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ------------------------------- Diversos ------------------------------- */
 
 .hint {
@@ -409,7 +482,8 @@ body {
     grid-template-areas:
       'header board'
       'toolbar board'
-      'hint board';
+      'hint board'
+      'footer board';
     align-content: center;
     column-gap: 20px;
     padding: 10px 16px;
@@ -417,6 +491,7 @@ body {
   .header { grid-area: header; flex-wrap: wrap; }
   .toolbar { grid-area: toolbar; }
   .hint { grid-area: hint; text-align: left; }
+  .footer { grid-area: footer; justify-content: flex-start; }
   .board {
     grid-area: board;
     width: calc(100dvh - 20px);

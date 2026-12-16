@@ -61,6 +61,28 @@
         Setas, W A S D ou deslize o dedo · Ctrl+Z desfaz
       </p>
 
+      <div class="footer">
+        <button class="button button-secondary button-small" id="stats-open" type="button">Estatísticas</button>
+      </div>
+
+      <dialog class="dialog" id="stats-dialog" aria-labelledby="stats-title">
+        <h2 class="dialog-title" id="stats-title">Estatísticas</h2>
+        <dl class="stats-list">
+          <div><dt>Partidas</dt><dd data-stat="gamesPlayed">0</dd></div>
+          <div><dt>Vitórias</dt><dd data-stat="wins">0</dd></div>
+          <div><dt>Média de pontos</dt><dd data-stat="average">0</dd></div>
+          <div><dt>Maior peça</dt><dd data-stat="bestTile">—</dd></div>
+          <div class="stats-wide"><dt>Recorde</dt><dd data-stat="best">0</dd></div>
+        </dl>
+        <p class="dialog-note">
+          Uma partida conta quando termina ou quando você começa outra depois de fazer pontos.
+          Cada tamanho de grade tem suas próprias estatísticas.
+        </p>
+        <form method="dialog" class="dialog-actions">
+          <button class="button" type="submit">Fechar</button>
+        </form>
+      </dialog>
+
       <!-- Leitores de tela anunciam o que for escrito aqui. -->
       <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
     </main>

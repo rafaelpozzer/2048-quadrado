@@ -9,12 +9,14 @@
 
 import { GRID_SIZE, SUPPORTED_SIZES } from '../logic/game.js';
 import { isValidState } from '../logic/validate.js';
+import { createEmptyStats, isValidStats } from '../logic/stats.js';
 
 const PREFIX = '2048-quadrado:';
 
 const KEYS = {
   best: (size) => `${PREFIX}best-${size}`,
   game: (size) => `${PREFIX}game-${size}`,
+  stats: (size) => `${PREFIX}stats-${size}`,
   size: `${PREFIX}size`,
   theme: `${PREFIX}theme`,
   mode: `${PREFIX}mode`,
@@ -88,6 +90,20 @@ export function loadGame(size) {
   } catch {
     return null; // texto que não é JSON válido
   }
+}
+
+/** Estatísticas daquele tamanho (ficha vazia se não houver ou estiver estragada). */
+export function loadStats(size) {
+  try {
+    const stats = JSON.parse(read(KEYS.stats(size)));
+    return isValidStats(stats) ? stats : createEmptyStats();
+  } catch {
+    return createEmptyStats();
+  }
+}
+
+export function saveStats(size, stats) {
+  write(KEYS.stats(size), JSON.stringify(stats));
 }
 
 /** Último tamanho de grade escolhido (4 se nunca escolheu). */

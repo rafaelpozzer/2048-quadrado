@@ -41,6 +41,10 @@ npm run dev        # abre o jogo em http://localhost:5173
   sua própria partida salva e seu próprio recorde; trocar de tamanho não
   perde a partida do outro.
 - **Tema:** Neon, Pastel ou Terroso, no seletor "Tema".
+- **Estatísticas:** botão "Estatísticas" abaixo do tabuleiro: partidas,
+  vitórias, média de pontos, maior peça e recorde (de cada tamanho de grade).
+  Uma partida conta quando termina em derrota ou quando você começa outra
+  depois de ter feito pontos nela.
 - **Modo de cor:** o botão ao lado do tema alterna entre *Auto* (segue o
   sistema), *Claro* e *Escuro*.
 
@@ -64,10 +68,12 @@ src/
     spawn.js            nascimento de peça nova (2 ou 4)
     game.js             partida: novo jogo, jogada, vitória, derrota, desfazer
     validate.js         confere se um jogo salvo é válido antes de carregar
+    stats.js            estatísticas: registrar partida, média, maior peça
   ui/                 TELA
     board.js            desenha o tabuleiro e anima as jogadas
     hud.js              placar, "+N", botão desfazer, anúncios p/ leitor de tela
     overlay.js          telas de vitória e de derrota
+    statsPanel.js       painel de estatísticas
     theme.js            tema de cores e modo claro/escuro
     motion.js           durações das animações e "reduzir movimento"
     describe.js         descrição da grade em texto (leitores de tela)
@@ -130,8 +136,8 @@ Depois de mexer nas regras, rode `npm test`.
 | Tamanho máximo do tabuleiro, espaçamentos | `src/styles/variables.css` |
 
 ### Dados salvos
-Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-N` e `best-N`
-(partida e recorde da grade N×N), `size` (última grade escolhida), `theme`
+Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-N`, `best-N`
+e `stats-N` (partida, recorde e estatísticas da grade N×N), `size` (última grade escolhida), `theme`
 e `mode`. Se você mudar o formato do estado do jogo, aumente
 `SAVE_VERSION` em `src/storage/storage.js`: jogos salvos no formato antigo
 serão descartados em vez de quebrar o jogo.

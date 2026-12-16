@@ -20,8 +20,9 @@ const KEY_TO_DIRECTION = {
  */
 export function listenKeyboard({ onDirection, onUndo }) {
   window.addEventListener('keydown', (event) => {
-    // Setas dentro de um <select> servem para trocar a opção, não para jogar.
-    if (event.target.closest?.('select, input, textarea')) return;
+    // Setas dentro de um <select> servem para trocar a opção, não para jogar;
+    // e com um painel (<dialog>) aberto, o jogo fica parado.
+    if (event.target.closest?.('select, input, textarea, dialog')) return;
 
     if ((event.ctrlKey || event.metaKey) && event.code === 'KeyZ') {
       event.preventDefault();

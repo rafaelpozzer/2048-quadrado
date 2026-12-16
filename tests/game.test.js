@@ -72,6 +72,17 @@ describe('newGame', () => {
     expect(state.previous).toBeNull();
   });
 
+  test('cada partida ganha um id; desfazer mantém o mesmo id', () => {
+    const rng = createRng(3);
+    const a = newGame(rng).state;
+    const b = newGame(rng).state;
+    expect(a.id).toBeTypeOf('string');
+    expect(a.id).not.toBe(b.id);
+    const moved = ['left', 'right', 'up', 'down'].map((d) => applyMove(a, d, rng)).find((r) => r.changed).state;
+    expect(moved.id).toBe(a.id);
+    expect(undo(moved).id).toBe(a.id);
+  });
+
   test('mesma seed gera o mesmo início (determinístico)', () => {
     expect(newGame(createRng(99)).state).toEqual(newGame(createRng(99)).state);
   });
