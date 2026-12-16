@@ -4,12 +4,19 @@
 // cheio, bloqueio por configuração). Nesses casos o jogo continua funcionando,
 // só não salva — por isso todo acesso passa por read/write com try/catch.
 
+import { isValidState } from '../logic/validate.js';
+
 const PREFIX = '2048-quadrado:';
 
 const KEYS = {
   best: `${PREFIX}best`,
   theme: `${PREFIX}theme`,
+  game: `${PREFIX}game`,
 };
+
+// Se o formato do estado mudar no futuro, aumente este número:
+// jogos salvos no formato antigo serão descartados em vez de quebrar o jogo.
+const SAVE_VERSION = 1;
 
 function read(key) {
   try {
@@ -34,6 +41,24 @@ export function loadBestScore() {
 
 export function saveBestScore(score) {
   write(KEYS.best, String(score));
+}
+
+/** Salva a partida em andamento (chamado depois de cada mudança). */
+export function saveGame(state) {
+  write(KEYS.game, JSON.stringify({ version: SAVE_VERSION, state }));
+}
+
+/** Partida salva, ou null se não houver uma válida. */
+export function loadGame() {
+  const raw = read(KEYS.game);
+  if (raw === null) return null;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.version !== SAVE_VERSION) return null;
+    return isValidState(saved.state) ? saved.state : null;
+  } catch {
+    return null; // texto que não é JSON válido
+  }
 }
 
 export function loadTheme() {

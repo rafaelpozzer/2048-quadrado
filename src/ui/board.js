@@ -1,9 +1,18 @@
-// Desenho do tabuleiro: as células de fundo e as peças.
+// Desenho do tabuleiro: as células de fundo, as peças e as animações.
 //
-// Nesta fase o desenho é simples: a cada jogada, todas as peças são
-// recriadas a partir da grade. Na Fase 3 isso vai ganhar animações.
+// Como uma jogada é animada (animateMove):
+//   1. Cria as peças nas posições ANTIGAS (from), com os valores antigos.
+//   2. Muda --row/--col para as posições NOVAS (to): o CSS anima o deslizar.
+//   3. Ao fim do deslizar, redesenha a grade final: peças fundidas fazem
+//      "pop" e a peça nova "surge".
+//
+// Se outra jogada chegar no meio da animação, a anterior é abandonada e a
+// nova começa das posições finais da anterior. O estado do jogo já foi
+// atualizado antes de qualquer animação, então nunca fica inconsistente:
+// a animação é só "encenação".
 
 import { WIN_VALUE } from '../logic/game.js';
+import { APPEAR_MS, POP_MS, SCORE_GAIN_MS, SLIDE_MS, prefersReducedMotion } from './motion.js';
 
 /**
  * Prepara o tabuleiro para uma grade size×size.
@@ -11,20 +20,84 @@ import { WIN_VALUE } from '../logic/game.js';
  */
 export function createBoard({ board, cells, tiles }, size) {
   board.style.setProperty('--grid-size', size);
+  board.style.setProperty('--slide-duration', `${SLIDE_MS}ms`);
+  board.style.setProperty('--pop-duration', `${POP_MS}ms`);
+  board.style.setProperty('--appear-duration', `${APPEAR_MS}ms`);
+  // O "+N" fica fora do tabuleiro, então esta vai no <html>.
+  document.documentElement.style.setProperty('--score-gain-duration', `${SCORE_GAIN_MS}ms`);
   cells.replaceChildren(...Array.from({ length: size * size }, createCellElement));
 
-  return {
-    /** Redesenha todas as peças da grade. */
-    render(grid) {
-      const tileElements = [];
-      grid.forEach((row, rowIndex) => {
-        row.forEach((value, colIndex) => {
-          if (value !== 0) tileElements.push(createTileElement(value, rowIndex, colIndex));
-        });
+  let pendingTimer = null; // fim do deslizar em andamento (se houver)
+
+  function cancelPendingAnimation() {
+    if (pendingTimer !== null) {
+      clearTimeout(pendingTimer);
+      pendingTimer = null;
+    }
+  }
+
+  /**
+   * Desenha a grade sem deslizar.
+   * @param highlights { merges, spawned } — listas de células que ganham
+   *                   "pop" (fusão) ou "surgir" (peça nova)
+   */
+  function render(grid, { merges = [], spawned = [] } = {}) {
+    cancelPendingAnimation();
+    const cellKey = ({ row, col }) => `${row},${col}`;
+    const mergedCells = new Set(merges.map(cellKey));
+    const spawnedCells = new Set(spawned.map(cellKey));
+
+    const tileElements = [];
+    grid.forEach((rowValues, row) => {
+      rowValues.forEach((value, col) => {
+        if (value === 0) return;
+        const tile = createTileElement(value, row, col);
+        const inner = tile.firstElementChild;
+        if (mergedCells.has(cellKey({ row, col }))) {
+          tile.classList.add('tile-on-top'); // a peça que "pula" fica por cima
+          inner.classList.add('tile-merged');
+        }
+        if (spawnedCells.has(cellKey({ row, col }))) {
+          inner.classList.add('tile-new');
+        }
+        tileElements.push(tile);
       });
-      tiles.replaceChildren(...tileElements);
-    },
-  };
+    });
+    tiles.replaceChildren(...tileElements);
+  }
+
+  /** Anima o resultado de applyMove e termina mostrando finalGrid. */
+  function animateMove({ transitions, merges, spawned }, finalGrid) {
+    cancelPendingAnimation();
+    if (prefersReducedMotion()) {
+      render(finalGrid); // sem deslizar, sem pop, sem surgir
+      return;
+    }
+
+    // 1. Peças nas posições antigas.
+    const sliding = transitions.map(({ from, value }) => createTileElement(value, from.row, from.col));
+    tiles.replaceChildren(...sliding);
+
+    // Ler o tamanho de um elemento obriga o navegador a "aplicar" as posições
+    // iniciais agora. Sem isso ele juntaria os passos 1 e 2 e não animaria.
+    tiles.getBoundingClientRect();
+
+    // 2. Posições novas: o CSS (classe tile-sliding) faz a transição.
+    sliding.forEach((tile, index) => {
+      const { to } = transitions[index];
+      tile.classList.add('tile-sliding');
+      tile.style.setProperty('--row', to.row);
+      tile.style.setProperty('--col', to.col);
+    });
+
+    // 3. Grade final com os efeitos de fusão e peça nova.
+    pendingTimer = setTimeout(() => {
+      pendingTimer = null;
+      render(finalGrid, { merges, spawned: spawned ? [spawned] : [] });
+    }, SLIDE_MS);
+  }
+
+  return { render, animateMove };
 }
 
 function createCellElement() {
@@ -35,7 +108,7 @@ function createCellElement() {
 
 /**
  * Cria o elemento de uma peça.
- * Estrutura: .tile (posição) > .tile-inner (cor e formato) > .tile-number
+ * Estrutura: .tile (posição) > .tile-inner (cor, formato e escala) > .tile-number
  */
 export function createTileElement(value, row, col) {
   const tile = document.createElement('div');

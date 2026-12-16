@@ -15,14 +15,22 @@ const KEY_TO_DIRECTION = {
 };
 
 /**
- * Chama onDirection('up' | 'down' | 'left' | 'right') a cada tecla de movimento.
+ * Chama onDirection('up' | 'down' | 'left' | 'right') a cada tecla de movimento
+ * e onUndo() com Ctrl+Z (ou Cmd+Z no Mac).
  */
-export function listenKeyboard(onDirection) {
+export function listenKeyboard({ onDirection, onUndo }) {
   window.addEventListener('keydown', (event) => {
-    // Atalhos do navegador (Ctrl+A, etc.) não são jogadas.
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
     // Setas dentro de um <select> servem para trocar a opção, não para jogar.
     if (event.target.closest?.('select, input, textarea')) return;
+
+    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyZ') {
+      event.preventDefault();
+      onUndo();
+      return;
+    }
+
+    // Outros atalhos do navegador (Ctrl+A, etc.) não são jogadas.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     const direction = KEY_TO_DIRECTION[event.code];
     if (!direction) return;

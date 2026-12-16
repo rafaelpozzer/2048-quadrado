@@ -24,7 +24,10 @@
       </header>
 
       <div class="toolbar">
-        <button class="button" id="new-game" type="button">Novo jogo</button>
+        <div class="toolbar-buttons">
+          <button class="button" id="new-game" type="button">Novo jogo</button>
+          <button class="button button-secondary" id="undo" type="button" disabled>Desfazer</button>
+        </div>
         <label class="theme-picker">
           Tema
           <select id="theme-select"></select>
@@ -44,7 +47,7 @@
         </div>
       </div>
 
-      <p class="hint">Use as setas ou W A S D para mover as peças.</p>
+      <p class="hint">Use as setas, W A S D ou deslize o dedo. Ctrl+Z desfaz.</p>
 
       <!-- Leitores de tela anunciam o que for escrito aqui. -->
       <div class="sr-only" id="announcer" aria-live="polite"></div>

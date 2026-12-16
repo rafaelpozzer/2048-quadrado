@@ -108,8 +108,18 @@ body {
   cursor: pointer;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.toolbar-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 .button-secondary {
@@ -150,6 +160,8 @@ body {
   border-radius: var(--radius-board);
   background: var(--board-bg);
   user-select: none;
+  /* Deslizar o dedo no tabuleiro joga em vez de rolar ou dar zoom na página. */
+  touch-action: none;
 }
 
 .board-cells {
@@ -242,6 +254,62 @@ body {
   --tile-fg: var(--tsuper-fg);
   --ring-width: 3px;
   --ring-color: var(--tsuper-ring);
+}
+
+/* ------------------------------ Animações ------------------------------ */
+/* As durações vêm do JavaScript (src/ui/motion.js) como variáveis CSS. */
+
+.tile-sliding {
+  transition: transform var(--slide-duration, 110ms) ease-in-out;
+}
+
+.tile-on-top {
+  z-index: 1;
+}
+
+.tile-merged {
+  animation: tile-pop var(--pop-duration, 150ms) ease-out;
+}
+
+.tile-new {
+  animation: tile-appear var(--appear-duration, 150ms) ease-out both;
+}
+
+@keyframes tile-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tile-appear {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* "+N" sobre a caixa de pontos. */
+.score-gain {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--title-accent);
+  pointer-events: none;
+  animation: score-float var(--score-gain-duration, 650ms) ease-out forwards;
+}
+
+@keyframes score-float {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -140%); }
+}
+
+/* Quem pediu ao sistema para reduzir movimento não vê animações. */
+@media (prefers-reduced-motion: reduce) {
+  .tile-sliding { transition: none; }
+  .tile-merged,
+  .tile-new,
+  .score-gain { animation: none; }
 }
 
 /* ----------------------- Telas de vitória/derrota ----------------------- */
