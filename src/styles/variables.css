@@ -1,0 +1,16 @@
+/*
+ * Medidas e valores gerais do layout (não dependem do tema).
+ * As CORES ficam em themes.css.
+ */
+:root {
+  --grid-size: 4; /* atualizado pelo JavaScript se o tamanho da grade mudar */
+  --board-max: 480px; /* largura máxima do tabuleiro no desktop */
+  --gap: clamp(6px, 2.4vmin, 14px); /* espaço entre as peças */
+  --radius-board: 14px;
+  --radius-tile: 10px;
+  --font-ui: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Brilho das peças: só o tema neon escuro liga (ver themes.css). */
+  --glow-size: 0px;
+  --glow-alpha: 0%;
+}

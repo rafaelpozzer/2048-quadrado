@@ -1,0 +1,33 @@
+// Controles de teclado: setas e WASD.
+//
+// Usamos event.code (a TECLA física) e não event.key (a letra digitada):
+// assim WASD fica na mesma posição mesmo em teclados com outro layout.
+
+const KEY_TO_DIRECTION = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  KeyW: 'up',
+  KeyS: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+};
+
+/**
+ * Chama onDirection('up' | 'down' | 'left' | 'right') a cada tecla de movimento.
+ */
+export function listenKeyboard(onDirection) {
+  window.addEventListener('keydown', (event) => {
+    // Atalhos do navegador (Ctrl+A, etc.) não são jogadas.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // Setas dentro de um <select> servem para trocar a opção, não para jogar.
+    if (event.target.closest?.('select, input, textarea')) return;
+
+    const direction = KEY_TO_DIRECTION[event.code];
+    if (!direction) return;
+
+    event.preventDefault(); // impede as setas de rolarem a página
+    onDirection(direction);
+  });
+}

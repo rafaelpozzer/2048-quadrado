@@ -1,0 +1,151 @@
+/*
+ * TEMAS DE CORES — é aqui que se mudam as cores do jogo.
+ *
+ * Cada tema define:
+ *   1. a fonte dos números (--font-display) e as cores de cada peça
+ *      (--tN-bg = fundo, --tN-fg = número). Valem para o modo claro e o escuro.
+ *      "super" é o estilo das peças acima de 2048.
+ *   2. as cores da "moldura" (fundo da página, tabuleiro, botões), que mudam
+ *      entre o modo claro e o escuro.
+ *
+ * O tema é escolhido pelo atributo data-theme e o modo por data-mode
+ * (ambos colocados no <html> pelo JavaScript, em src/ui/theme.js).
+ * Os seletores não usam :root de propósito: assim a página de
+ * pré-visualização (temas.html) pode mostrar vários temas lado a lado.
+ */
+
+/* =============================== NEON =============================== */
+[data-theme='neon'] {
+  --font-display: 'Cascadia Mono', Consolas, 'SF Mono', ui-monospace, monospace;
+
+  --t2-bg: #262c4a;    --t2-fg: #a9b8ff;
+  --t4-bg: #322a5c;    --t4-fg: #cdb6ff;
+  --t8-bg: #00d9f5;    --t8-fg: #021318;
+  --t16-bg: #00f0a0;   --t16-fg: #02140d;
+  --t32-bg: #b4f53a;   --t32-fg: #121a00;
+  --t64-bg: #ffe14d;   --t64-fg: #1a1400;
+  --t128-bg: #ff9f1c;  --t128-fg: #1a0b00;
+  --t256-bg: #ff4d6d;  --t256-fg: #1a0006;
+  --t512-bg: #ff3df2;  --t512-fg: #1a0019;
+  --t1024-bg: #8f4dff; --t1024-fg: #ffffff;
+  --t2048-bg: #ffffff; --t2048-fg: #0b0d18;
+  --tsuper-bg: #0b0d18; --tsuper-fg: #ffffff; --tsuper-ring: #ff3df2;
+}
+
+[data-theme='neon'][data-mode='dark'] {
+  --bg: #0b0d18;
+  --text: #e8ecff;
+  --text-muted: #8a93b8;
+  --board-bg: #141829;
+  --cell-bg: #1d2238;
+  --panel-bg: #171b2e;
+  --accent: #00d9f5;
+  --accent-text: #021318;
+  --title-accent: #ff3df2;
+  --overlay-bg: rgba(11, 13, 24, 0.84);
+  --glow-size: 18px;
+  --glow-alpha: 55%;
+}
+
+[data-theme='neon'][data-mode='light'] {
+  --bg: #eef0fa;
+  --text: #1a1f3a;
+  --text-muted: #555e8a;
+  --board-bg: #d5d9ee;
+  --cell-bg: #c3c8e2;
+  --panel-bg: #dfe2f3;
+  --accent: #6a2cff;
+  --accent-text: #ffffff;
+  --title-accent: #d400c6;
+  --overlay-bg: rgba(238, 240, 250, 0.86);
+  /* No fundo claro, a peça branca de 2048 sumiria: vira escura com número neon. */
+  --t2048-bg: #0b0d18; --t2048-fg: #00f0a0;
+}
+
+/* ============================== PASTEL ============================== */
+[data-theme='pastel'] {
+  --font-display: ui-rounded, 'Nunito', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+
+  --t2-bg: #fdfbff;    --t2-fg: #5b5370;
+  --t4-bg: #efe4ff;    --t4-fg: #523a7d;
+  --t8-bg: #ffd3de;    --t8-fg: #7a1f3d;
+  --t16-bg: #ffc6ae;   --t16-fg: #7a2e12;
+  --t32-bg: #ffe39a;   --t32-fg: #5e4300;
+  --t64-bg: #cdf2bc;   --t64-fg: #2a5a19;
+  --t128-bg: #b2e9da;  --t128-fg: #17594a;
+  --t256-bg: #b3d7ff;  --t256-fg: #1a4372;
+  --t512-bg: #c7bfff;  --t512-fg: #372a85;
+  --t1024-bg: #efb3ff; --t1024-fg: #661a7a;
+  --t2048-bg: #ff8fb4; --t2048-fg: #4d0a24;
+  --tsuper-bg: #4a3d78; --tsuper-fg: #ffffff; --tsuper-ring: #ff8fb4;
+}
+
+[data-theme='pastel'][data-mode='light'] {
+  --bg: #fbf7f2;
+  --text: #4a4060;
+  --text-muted: #716585;
+  --board-bg: #e6dcef;
+  --cell-bg: #f3edf8;
+  --panel-bg: #efe7f5;
+  --accent: #7b5cc0;
+  --accent-text: #ffffff;
+  --title-accent: #e0608a;
+  --overlay-bg: rgba(251, 247, 242, 0.86);
+}
+
+[data-theme='pastel'][data-mode='dark'] {
+  --bg: #1d1a24;
+  --text: #eee6f7;
+  --text-muted: #a79cba;
+  --board-bg: #2a2534;
+  --cell-bg: #352f42;
+  --panel-bg: #2a2534;
+  --accent: #c7bfff;
+  --accent-text: #241d33;
+  --title-accent: #ff8fb4;
+  --overlay-bg: rgba(29, 26, 36, 0.86);
+}
+
+/* ============================= TERROSO ============================== */
+[data-theme='terroso'] {
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
+
+  --t2-bg: #f1e6d4;    --t2-fg: #5a4330;
+  --t4-bg: #e8d3ad;    --t4-fg: #553d22;
+  --t8-bg: #dda15e;    --t8-fg: #2b1a0c;
+  --t16-bg: #cc7a45;   --t16-fg: #1f0f05;
+  --t32-bg: #a9502f;   --t32-fg: #fff6ea;
+  --t64-bg: #96392a;   --t64-fg: #fff6ea;
+  --t128-bg: #d4a72c;  --t128-fg: #2b1d00;
+  --t256-bg: #8f9a3d;  --t256-fg: #1a1c05;
+  --t512-bg: #5c7a3c;  --t512-fg: #ffffff;
+  --t1024-bg: #356a5c; --t1024-fg: #ffffff;
+  --t2048-bg: #7a2a1a; --t2048-fg: #f7d27a;
+  --tsuper-bg: #2b1d14; --tsuper-fg: #f7d27a; --tsuper-ring: #d4a72c;
+}
+
+[data-theme='terroso'][data-mode='light'] {
+  --bg: #f3ebdf;
+  --text: #3b2a1e;
+  --text-muted: #6e5646;
+  --board-bg: #c4ad91;
+  --cell-bg: #d8c6ae;
+  --panel-bg: #e7dac7;
+  --accent: #9c4a26;
+  --accent-text: #fff6ea;
+  --title-accent: #b85a35;
+  --overlay-bg: rgba(243, 235, 223, 0.86);
+}
+
+[data-theme='terroso'][data-mode='dark'] {
+  --bg: #1c1511;
+  --text: #f1e4d2;
+  --text-muted: #b09a85;
+  --board-bg: #3a2c22;
+  --cell-bg: #4a392c;
+  --panel-bg: #2a201a;
+  --accent: #dda15e;
+  --accent-text: #2b1a0c;
+  --title-accent: #dda15e;
+  --overlay-bg: rgba(28, 21, 17, 0.86);
+}

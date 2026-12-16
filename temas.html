@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2048² — pré-visualização dos temas</title>
+    <!--
+      Página de referência: mostra todos os temas, nos modos claro e escuro,
+      com todas as peças de 2 até 16384. Usa os MESMOS arquivos CSS do jogo,
+      então serve para conferir qualquer mudança de cor.
+      Abra com "npm run dev" e acesse /temas.html
+    -->
+    <link rel="stylesheet" href="/src/styles/variables.css" />
+    <link rel="stylesheet" href="/src/styles/themes.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <style>
+      body {
+        display: block;
+        background: #808080;
+        font-family: var(--font-ui);
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 16px;
+        padding: 16px;
+      }
+      .panel {
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .panel-name {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      .panel .title {
+        font-size: 2.2rem;
+      }
+      .panel .board {
+        --gap: 8px;
+      }
+      .panel .cell {
+        position: relative;
+      }
+      .panel .cell .tile-inner {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gallery" id="gallery"></div>
+
+    <script type="module">
+      const THEMES = [
+        ['neon', 'Neon'],
+        ['pastel', 'Pastel'],
+        ['terroso', 'Terroso'],
+      ];
+      const MODES = [
+        ['dark', 'escuro'],
+        ['light', 'claro'],
+      ];
+      // 16 casas: todas as peças até 16384 e 3 casas vazias (0).
+      const VALUES = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 16384, 0, 0, 0];
+
+      const cells = VALUES.map((value) => {
+        if (value === 0) return '<div class="cell"></div>';
+        const key = value <= 2048 ? value : 'super';
+        return `<div class="cell"><div class="tile-inner" data-value="${key}" data-digits="${String(value).length}"><span class="tile-number">${value}</span></div></div>`;
+      }).join('');
+
+      const panels = [];
+      for (const [theme, themeName] of THEMES) {
+        for (const [mode, modeName] of MODES) {
+          panels.push(`
+            <section class="panel" data-theme="${theme}" data-mode="${mode}">
+              <p class="panel-name">${themeName} · ${modeName}</p>
+              <div class="header">
+                <h1 class="title">2048<span class="title-power">²</span></h1>
+                <div class="scores">
+                  <div class="score-box"><span class="score-label">Pontos</span><span class="score-value">2316</span></div>
+                  <div class="score-box"><span class="score-label">Recorde</span><span class="score-value">20480</span></div>
+                </div>
+              </div>
+              <div class="toolbar">
+                <button class="button">Novo jogo</button>
+                <button class="button button-secondary">Desfazer</button>
+              </div>
+              <div class="board"><div class="board-cells">${cells}</div></div>
+            </section>`);
+        }
+      }
+      document.getElementById('gallery').innerHTML = panels.join('');
+    </script>
+  </body>
+</html>
