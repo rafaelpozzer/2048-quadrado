@@ -1,0 +1,126 @@
+// Regras de uma partida: começar, jogar, vencer, perder e desfazer.
+//
+// Formato do estado (um objeto simples, fácil de salvar no localStorage):
+// {
+//   size: 4,
+//   grid: number[][],      0 = vazio
+//   score: number,
+//   won: boolean,          já formou 2048 nesta partida?
+//   keepPlaying: boolean,  escolheu "Continuar jogando" após vencer?
+//   over: boolean,         derrota: grade cheia e sem fusões possíveis
+//   previous: { grid, score, won, over } | null   jogada anterior (desfazer)
+// }
+//
+// Todas as funções devolvem um estado NOVO; o antigo nunca é modificado.
+
+import { canMove, createEmptyGrid, hasTileAtLeast } from './grid.js';
+import { move } from './move.js';
+import { spawnTile } from './spawn.js';
+
+export const GRID_SIZE = 4;
+export const WIN_VALUE = 2048;
+export const START_TILES = 2;
+
+/**
+ * Começa uma partida nova com 2 peças aleatórias.
+ * @returns {{ state, spawned: Array<{row,col,value}> }}
+ */
+export function newGame(rng, size = GRID_SIZE) {
+  let grid = createEmptyGrid(size);
+  const spawned = [];
+  for (let i = 0; i < START_TILES; i++) {
+    const result = spawnTile(grid, rng);
+    grid = result.grid;
+    spawned.push(result.tile);
+  }
+
+  const state = {
+    size,
+    grid,
+    score: 0,
+    won: false,
+    keepPlaying: false,
+    over: false,
+    previous: null,
+  };
+  return { state, spawned };
+}
+
+/** A tela de vitória deve aparecer? (venceu e ainda não escolheu continuar) */
+export function isWinScreen(state) {
+  return state.won && !state.keepPlaying;
+}
+
+/** O jogador pode fazer movimentos agora? */
+export function canPlay(state) {
+  return !state.over && !isWinScreen(state);
+}
+
+/**
+ * Tenta fazer uma jogada.
+ *
+ * Se o movimento não alterar a grade (ou o jogo estiver parado), nada muda:
+ * o mesmo estado é devolvido, com changed = false, e NÃO nasce peça nova.
+ *
+ * @returns {{
+ *   state,          estado depois da jogada
+ *   changed,        se a jogada aconteceu
+ *   points,         pontos ganhos (para o "+N" na tela)
+ *   transitions,    movimento de cada peça (para animar)
+ *   merges,         fusões (para o efeito "pop")
+ *   spawned         peça que nasceu, ou null
+ * }}
+ */
+export function applyMove(state, direction, rng) {
+  const nothing = { state, changed: false, points: 0, transitions: [], merges: [], spawned: null };
+  if (!canPlay(state)) return nothing;
+
+  const result = move(state.grid, direction);
+  if (!result.moved) return nothing;
+
+  const { grid, tile } = spawnTile(result.grid, rng);
+
+  const newState = {
+    ...state,
+    grid,
+    score: state.score + result.points,
+    won: state.won || hasTileAtLeast(grid, WIN_VALUE),
+    over: !canMove(grid),
+    previous: {
+      grid: state.grid,
+      score: state.score,
+      won: state.won,
+      over: state.over,
+    },
+  };
+
+  return {
+    state: newState,
+    changed: true,
+    points: result.points,
+    transitions: result.transitions,
+    merges: result.merges,
+    spawned: tile,
+  };
+}
+
+/** O botão "Desfazer" deve estar ativo? */
+export function canUndo(state) {
+  return state.previous !== null;
+}
+
+/**
+ * Volta 1 jogada. Só existe 1 nível: depois de desfazer, é preciso jogar
+ * de novo para poder desfazer outra vez.
+ * keepPlaying não é restaurado de propósito: se o jogador já escolheu
+ * continuar, não faz sentido mostrar a tela de vitória de novo.
+ */
+export function undo(state) {
+  if (!canUndo(state)) return state;
+  return { ...state, ...state.previous, previous: null };
+}
+
+/** "Continuar jogando" depois de formar 2048. */
+export function continuePlaying(state) {
+  return { ...state, keepPlaying: true };
+}
