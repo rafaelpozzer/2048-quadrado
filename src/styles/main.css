@@ -14,13 +14,21 @@ body {
   margin: 0;
 }
 
+html {
+  /* Evita o "puxar para atualizar" do celular ao deslizar para baixo. */
+  overscroll-behavior: none;
+}
+
 body {
   min-height: 100dvh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-image, none);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-ui);
   display: flex;
   justify-content: center;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 /* ------------------------------ Estrutura ------------------------------ */
@@ -47,6 +55,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
+  text-shadow: var(--title-glow, none);
 }
 
 .title-power {
@@ -106,10 +115,15 @@ body {
   background: var(--accent);
   color: var(--accent-text);
   cursor: pointer;
+  transition: transform 80ms ease, filter 120ms ease;
 }
 
 .button:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .button:disabled {
@@ -117,8 +131,15 @@ body {
   cursor: default;
 }
 
-.toolbar-buttons {
+.button-small {
+  padding: 7px 10px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.toolbar-group {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -155,6 +176,9 @@ body {
 .board {
   position: relative;
   width: 100%;
+  /* Celular deitado: o tabuleiro encolhe para caber na altura da tela. */
+  max-width: max(240px, calc(100dvh - 210px));
+  margin-inline: auto;
   aspect-ratio: 1; /* sempre quadrado, em qualquer largura de tela */
   padding: var(--gap);
   border-radius: var(--radius-board);
@@ -354,7 +378,57 @@ body {
   margin: 0;
   text-align: center;
   font-size: 0.85rem;
+  line-height: 1.6;
   color: var(--text-muted);
+}
+
+.hint strong {
+  color: var(--text);
+}
+
+/*
+ * Celular deitado (tela larga e baixa): placar e botões à esquerda,
+ * tabuleiro à direita ocupando a altura toda.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app {
+    width: min(100%, 780px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'header board'
+      'toolbar board'
+      'hint board';
+    align-content: center;
+    column-gap: 20px;
+    padding: 10px 16px;
+  }
+  .header { grid-area: header; flex-wrap: wrap; }
+  .toolbar { grid-area: toolbar; }
+  .hint { grid-area: hint; text-align: left; }
+  .board {
+    grid-area: board;
+    width: calc(100dvh - 20px);
+    max-width: none;
+  }
+}
+
+/* Telas muito estreitas (320 px): placar e botões um pouco mais compactos. */
+@media (max-width: 360px) {
+  .app {
+    padding: 12px;
+    gap: 12px;
+  }
+  .score-box {
+    min-width: 62px;
+    padding: 5px 8px;
+  }
+  .score-value {
+    font-size: 1.15rem;
+  }
+  .button {
+    padding: 9px 12px;
+  }
 }
 
 /* Visível só para leitores de tela (usado pelo anúncio aria-live). */

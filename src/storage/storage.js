@@ -11,6 +11,7 @@ const PREFIX = '2048-quadrado:';
 const KEYS = {
   best: `${PREFIX}best`,
   theme: `${PREFIX}theme`,
+  mode: `${PREFIX}mode`,
   game: `${PREFIX}game`,
 };
 
@@ -67,4 +68,13 @@ export function loadTheme() {
 
 export function saveTheme(themeId) {
   write(KEYS.theme, themeId);
+}
+
+/** 'auto', 'light' ou 'dark' (ou null se nunca foi escolhido). */
+export function loadModePreference() {
+  return read(KEYS.mode);
+}
+
+export function saveModePreference(preference) {
+  write(KEYS.mode, preference);
 }

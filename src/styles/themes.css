@@ -27,7 +27,7 @@
   --t128-bg: #ff9f1c;  --t128-fg: #1a0b00;
   --t256-bg: #ff4d6d;  --t256-fg: #1a0006;
   --t512-bg: #ff3df2;  --t512-fg: #1a0019;
-  --t1024-bg: #8f4dff; --t1024-fg: #ffffff;
+  --t1024-bg: #8a48fc; --t1024-fg: #ffffff;
   --t2048-bg: #ffffff; --t2048-fg: #0b0d18;
   --tsuper-bg: #0b0d18; --tsuper-fg: #ffffff; --tsuper-ring: #ff3df2;
 }
@@ -45,6 +45,8 @@
   --overlay-bg: rgba(11, 13, 24, 0.84);
   --glow-size: 18px;
   --glow-alpha: 55%;
+  --title-glow: 0 0 18px rgba(0, 217, 245, 0.45);
+  --bg-image: radial-gradient(circle at 50% -10%, rgba(143, 77, 255, 0.22), transparent 60%);
 }
 
 [data-theme='neon'][data-mode='light'] {

@@ -5,12 +5,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="2048² — junte peças iguais e chegue a 2048." />
+    <meta name="theme-color" content="#0b0d18" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>2048²</title>
   </head>
   <body>
     <main class="app">
       <header class="header">
-        <h1 class="title">2048<span class="title-power">²</span></h1>
+        <h1 class="title" aria-label="2048 ao quadrado">2048<span class="title-power" aria-hidden="true">²</span></h1>
         <div class="scores">
           <div class="score-box">
             <span class="score-label">Pontos</span>
@@ -24,21 +26,24 @@
       </header>
 
       <div class="toolbar">
-        <div class="toolbar-buttons">
+        <div class="toolbar-group">
           <button class="button" id="new-game" type="button">Novo jogo</button>
           <button class="button button-secondary" id="undo" type="button" disabled>Desfazer</button>
         </div>
-        <label class="theme-picker">
-          Tema
-          <select id="theme-select"></select>
-        </label>
+        <div class="toolbar-group">
+          <label class="theme-picker">
+            <span>Tema</span>
+            <select id="theme-select"></select>
+          </label>
+          <button class="button button-secondary button-small" id="mode-toggle" type="button"></button>
+        </div>
       </div>
 
       <div class="board" id="board">
         <div class="board-cells" id="cells" aria-hidden="true"></div>
-        <div class="board-tiles" id="tiles"></div>
+        <div class="board-tiles" id="tiles" role="img" aria-label="Tabuleiro"></div>
 
-        <div class="overlay" id="overlay" hidden>
+        <div class="overlay" id="overlay" role="alertdialog" aria-labelledby="overlay-title" hidden>
           <p class="overlay-title" id="overlay-title"></p>
           <div class="overlay-actions">
             <button class="button" id="overlay-continue" type="button">Continuar jogando</button>
@@ -47,10 +52,13 @@
         </div>
       </div>
 
-      <p class="hint">Use as setas, W A S D ou deslize o dedo. Ctrl+Z desfaz.</p>
+      <p class="hint">
+        Junte peças iguais até chegar a <strong>2048</strong>.<br />
+        Setas, W A S D ou deslize o dedo · Ctrl+Z desfaz
+      </p>
 
       <!-- Leitores de tela anunciam o que for escrito aqui. -->
-      <div class="sr-only" id="announcer" aria-live="polite"></div>
+      <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
     </main>
 
     <script type="module" src="/src/main.js"></script>

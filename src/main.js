@@ -16,20 +16,29 @@ import { createBoard } from './ui/board.js';
 import { createHud } from './ui/hud.js';
 import { createOverlay } from './ui/overlay.js';
 import { SLIDE_MS } from './ui/motion.js';
-import { DEFAULT_THEME, applyTheme, followSystemMode, isValidTheme, setupThemeSelect } from './ui/theme.js';
+import { DEFAULT_THEME, applyTheme, isValidTheme, setupModeToggle, setupThemeSelect } from './ui/theme.js';
 import { listenKeyboard } from './input/keyboard.js';
 import { listenSwipe } from './input/touch.js';
-import { loadBestScore, loadGame, loadTheme, saveBestScore, saveGame, saveTheme } from './storage/storage.js';
+import {
+  loadBestScore,
+  loadGame,
+  loadModePreference,
+  loadTheme,
+  saveBestScore,
+  saveGame,
+  saveModePreference,
+  saveTheme,
+} from './storage/storage.js';
 
-// ------------------------------- Tema -------------------------------
+// --------------------------- Tema e modo ---------------------------
 const savedTheme = loadTheme();
 const initialTheme = isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
 applyTheme(initialTheme);
-followSystemMode();
 setupThemeSelect(document.getElementById('theme-select'), initialTheme, (themeId) => {
   applyTheme(themeId);
   saveTheme(themeId);
 });
+setupModeToggle(document.getElementById('mode-toggle'), loadModePreference(), saveModePreference);
 
 // ----------------------------- Interface -----------------------------
 const rng = createRng(randomSeed());
@@ -96,8 +105,10 @@ function handleDirection(direction) {
   clearTimeout(overlayTimer);
   overlayTimer = setTimeout(refreshOverlay, SLIDE_MS);
 
+  // Só a última mensagem é lida; as de fim de jogo têm prioridade.
   if (isWinScreen(state)) hud.announce(`Você chegou a 2048! Pontuação: ${state.score}.`);
   else if (state.over) hud.announce(`Fim de jogo. Pontuação final: ${state.score}.`);
+  else if (result.points > 0) hud.announce(`Mais ${result.points}. Pontuação: ${state.score}.`);
 }
 
 function handleUndo() {

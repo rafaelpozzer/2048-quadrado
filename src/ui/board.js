@@ -13,6 +13,7 @@
 
 import { WIN_VALUE } from '../logic/game.js';
 import { APPEAR_MS, POP_MS, SCORE_GAIN_MS, SLIDE_MS, prefersReducedMotion } from './motion.js';
+import { describeGrid } from './describe.js';
 
 /**
  * Prepara o tabuleiro para uma grade size×size.
@@ -64,6 +65,8 @@ export function createBoard({ board, cells, tiles }, size) {
       });
     });
     tiles.replaceChildren(...tileElements);
+    // A camada de peças tem role="img": leitores de tela leem esta descrição.
+    tiles.setAttribute('aria-label', `Tabuleiro. ${describeGrid(grid)}`);
   }
 
   /** Anima o resultado de applyMove e termina mostrando finalGrid. */

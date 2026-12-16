@@ -1,0 +1,158 @@
+# 2048²
+
+Jogo de quebra-cabeça numérico: deslize as peças numa grade 4×4, junte
+números iguais e tente chegar a **2048**. Funciona no navegador do
+computador (teclado) e do celular (toque).
+
+Feito com **Vite + JavaScript puro** (sem framework) e testado com **Vitest**.
+
+---
+
+## Como rodar
+
+Pré-requisito: [Node.js](https://nodejs.org) (versão LTS).
+
+```powershell
+npm install        # baixa o Vite e o Vitest (só na primeira vez)
+npm run dev        # abre o jogo em http://localhost:5173
+```
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento (recarrega sozinho ao salvar arquivos) |
+| `npm test` | Roda todos os testes uma vez |
+| `npm run test:watch` | Roda os testes de novo a cada mudança |
+| `npm run build` | Gera a versão final em `dist/` |
+| `npm run preview` | Abre a versão de `dist/` para conferir |
+
+**Testar no celular:** com o celular na mesma rede Wi-Fi, rode
+`npm run dev -- --host` e abra no celular o endereço "Network" que aparece.
+
+**Ver todos os temas lado a lado:** com o `npm run dev` rodando, abra
+`http://localhost:5173/temas.html`.
+
+---
+
+## Como jogar
+
+- **Mover:** setas do teclado, **W A S D**, ou deslizar o dedo no tabuleiro.
+- **Desfazer:** botão "Desfazer" ou **Ctrl+Z** (volta 1 jogada).
+- **Tema:** Neon, Pastel ou Terroso, no seletor "Tema".
+- **Modo de cor:** o botão ao lado do tema alterna entre *Auto* (segue o
+  sistema), *Claro* e *Escuro*.
+
+A partida, o recorde, o tema e o modo ficam salvos no navegador: fechar e
+abrir a página continua de onde parou.
+
+---
+
+## Estrutura de pastas
+
+```
+index.html            página do jogo
+temas.html            pré-visualização de todos os temas (referência)
+public/favicon.svg    ícone da aba
+src/
+  main.js             liga tudo: estado do jogo, controles, tela, salvamento
+  logic/              REGRAS DO JOGO — funções puras, sem DOM, 100% testáveis
+    random.js           gerador aleatório com "seed" (testes determinísticos)
+    grid.js             grade: criar, células vazias, comparar, há movimentos?
+    move.js             deslizar e fundir (slideLine) nas 4 direções (move)
+    spawn.js            nascimento de peça nova (2 ou 4)
+    game.js             partida: novo jogo, jogada, vitória, derrota, desfazer
+    validate.js         confere se um jogo salvo é válido antes de carregar
+  ui/                 TELA
+    board.js            desenha o tabuleiro e anima as jogadas
+    hud.js              placar, "+N", botão desfazer, anúncios p/ leitor de tela
+    overlay.js          telas de vitória e de derrota
+    theme.js            tema de cores e modo claro/escuro
+    motion.js           durações das animações e "reduzir movimento"
+    describe.js         descrição da grade em texto (leitores de tela)
+  input/              CONTROLES
+    keyboard.js         setas, WASD e Ctrl+Z
+    touch.js            swipe (deslizar o dedo)
+  storage/
+    storage.js          tudo que é salvo no localStorage
+  styles/
+    variables.css       medidas gerais (espaçamentos, cantos, tamanho máximo)
+    themes.css          CORES de cada tema
+    main.css            layout, componentes e animações
+tests/                testes da lógica (Vitest)
+```
+
+**A ideia central:** a lógica (`src/logic`) não sabe que existe uma tela.
+Ela recebe um estado e devolve um estado novo. O `main.js` guarda o estado
+atual e pede para a interface desenhá-lo. Por isso dá para testar as regras
+sem abrir o navegador, e por isso as animações nunca deixam o jogo
+inconsistente: o estado muda primeiro, a animação só "encena" a mudança.
+
+---
+
+## Onde mudar as coisas
+
+### Cores e fontes
+Tudo em **`src/styles/themes.css`**. Cada tema tem:
+- `--font-display` (fonte dos números) e `--tN-bg` / `--tN-fg`
+  (fundo e número da peça de valor N; `super` = peças acima de 2048);
+- um bloco para o modo escuro e outro para o claro, com as cores do fundo,
+  tabuleiro, botões etc.
+
+Depois de mudar, confira em `/temas.html`. Para manter a leitura boa, o
+número precisa contrastar bem com a peça (de preferência 4.5:1 ou mais).
+
+**Criar um tema novo:** copie os três blocos de um tema em `themes.css`,
+troque o nome em `[data-theme='...']`, e acrescente
+`{ id: '...', name: '...' }` na lista `THEMES` em `src/ui/theme.js`.
+
+### Regras do jogo
+Constantes no topo dos arquivos de `src/logic/`:
+
+| O quê | Onde |
+|---|---|
+| Valor da vitória (2048) | `WIN_VALUE` em `game.js` |
+| Tamanho da grade (4) | `GRID_SIZE` em `game.js` |
+| Peças no início (2) | `START_TILES` em `game.js` |
+| Chance de nascer 4 (10%) | `FOUR_PROBABILITY` em `spawn.js` |
+| Regra de fusão | `slideLine` em `move.js` |
+
+Depois de mexer nas regras, rode `npm test`.
+
+### Animações e controles
+| O quê | Onde |
+|---|---|
+| Durações (deslizar, pop, surgir, "+N") | `src/ui/motion.js` |
+| Distância mínima do swipe (30 px) | `SWIPE_MIN_DISTANCE` em `src/input/touch.js` |
+| Teclas | `KEY_TO_DIRECTION` em `src/input/keyboard.js` |
+| Tamanho máximo do tabuleiro, espaçamentos | `src/styles/variables.css` |
+
+### Dados salvos
+Ficam no `localStorage` com o prefixo `2048-quadrado:` (`game`, `best`,
+`theme`, `mode`). Se você mudar o formato do estado do jogo, aumente
+`SAVE_VERSION` em `src/storage/storage.js`: jogos salvos no formato antigo
+serão descartados em vez de quebrar o jogo.
+
+---
+
+## Acessibilidade
+
+- Contraste entre número e peça de pelo menos 4.5:1 em todos os temas.
+- Pontos ganhos, vitória e fim de jogo são anunciados para leitores de tela
+  (`aria-live`); o tabuleiro tem uma descrição em texto atualizada a cada jogada.
+- Tudo funciona pelo teclado; as telas de vitória/derrota recebem o foco.
+- Com "reduzir movimento" ligado no sistema (`prefers-reduced-motion`),
+  as animações são desligadas.
+
+---
+
+## Regras implementadas
+
+- Grade 4×4, começa com 2 peças. Cada peça nova nasce numa célula vazia
+  aleatória: 2 (90%) ou 4 (10%).
+- Um movimento desliza todas as peças até onde der; peças iguais que se
+  encontram viram uma só com a soma.
+- Cada peça se funde no máximo uma vez por movimento; a prioridade é da peça
+  mais próxima da borda para onde se move (`[2,2,2,2]` → `[4,4,0,0]`).
+- Só nasce peça nova se o movimento mudou a grade.
+- Cada fusão soma à pontuação o valor da peça criada.
+- Ao formar 2048: tela de vitória com "Continuar jogando" e "Novo jogo".
+- Derrota: grade cheia e nenhuma fusão possível.
