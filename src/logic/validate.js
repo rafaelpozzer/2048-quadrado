@@ -4,7 +4,7 @@
 // ter sido editado à mão, ou ser de uma versão antiga do jogo. Carregar
 // um estado inválido quebraria o jogo; é melhor descartá-lo e começar outro.
 
-import { GRID_SIZE } from './game.js';
+import { SUPPORTED_SIZES } from './game.js';
 
 /** 0 (vazio) ou uma potência de 2 a partir de 2. */
 function isValidTileValue(value) {
@@ -37,8 +37,7 @@ function isValidPrevious(previous, size) {
 /** true se `state` tem exatamente o formato descrito em game.js. */
 export function isValidState(state) {
   if (typeof state !== 'object' || state === null) return false;
-  // Por enquanto só existe a grade 4×4 (outros tamanhos são um "extra").
-  if (state.size !== GRID_SIZE) return false;
+  if (!SUPPORTED_SIZES.includes(state.size)) return false;
   return (
     isValidGrid(state.grid, state.size) &&
     isNonNegativeInteger(state.score) &&

@@ -10,7 +10,15 @@ import './styles/variables.css';
 import './styles/themes.css';
 import './styles/main.css';
 
-import { applyMove, canUndo, continuePlaying, isWinScreen, newGame, undo } from './logic/game.js';
+import {
+  SUPPORTED_SIZES,
+  applyMove,
+  canUndo,
+  continuePlaying,
+  isWinScreen,
+  newGame,
+  undo,
+} from './logic/game.js';
 import { createRng, randomSeed } from './logic/random.js';
 import { createBoard } from './ui/board.js';
 import { createHud } from './ui/hud.js';
@@ -22,13 +30,18 @@ import { listenSwipe } from './input/touch.js';
 import {
   loadBestScore,
   loadGame,
+  loadGridSize,
   loadModePreference,
   loadTheme,
+  migrateOldSaves,
   saveBestScore,
   saveGame,
+  saveGridSize,
   saveModePreference,
   saveTheme,
 } from './storage/storage.js';
+
+migrateOldSaves();
 
 // --------------------------- Tema e modo ---------------------------
 const savedTheme = loadTheme();
@@ -64,23 +77,34 @@ const overlay = createOverlay(
   },
 );
 
-// Retoma a partida salva; se não houver (ou estiver inválida), começa outra.
-let state = loadGame() ?? newGame(rng).state;
-saveGame(state); // assim recarregar antes da 1ª jogada mantém as mesmas peças
-// O recorde nunca pode ser menor que a pontuação da partida retomada.
-let bestScore = Math.max(loadBestScore(), state.score);
+// Estado atual e recorde do tamanho atual. São preenchidos por loadSize().
+let state;
+let bestScore;
 
+const initialSize = loadGridSize();
 const board = createBoard(
   { board: boardElement, cells: document.getElementById('cells'), tiles: document.getElementById('tiles') },
-  state.size,
+  initialSize,
 );
+
+/**
+ * Carrega o jogo de um tamanho de grade: retoma a partida salva daquele
+ * tamanho ou, se não houver (ou estiver inválida), começa outra.
+ */
+function loadSize(size) {
+  state = loadGame(size) ?? newGame(rng, size).state;
+  saveGame(state); // assim recarregar antes da 1ª jogada mantém as mesmas peças
+  // O recorde nunca pode ser menor que a pontuação da partida retomada.
+  bestScore = Math.max(loadBestScore(size), state.score);
+}
+loadSize(initialSize);
 
 // Timer que mostra a tela de vitória/derrota depois que as peças param.
 let overlayTimer = null;
 
 // ------------------------------ Ações ------------------------------
 function startNewGame() {
-  const { state: fresh, spawned } = newGame(rng);
+  const { state: fresh, spawned } = newGame(rng, state.size);
   state = fresh;
   saveGame(state);
   board.render(state.grid, { spawned }); // as 2 peças iniciais "surgem"
@@ -127,10 +151,22 @@ function handleContinue() {
   refreshOverlay();
 }
 
+/** Troca o tamanho da grade. A partida do tamanho anterior fica salva. */
+function handleSizeChange(size) {
+  if (size === state.size) return;
+  saveGridSize(size);
+  loadSize(size);
+  board.setSize(size);
+  board.render(state.grid);
+  refreshHud();
+  refreshOverlay();
+  hud.announce(`Grade ${size} por ${size}. Pontuação: ${state.score}.`);
+}
+
 function updateBestScore() {
   if (state.score > bestScore) {
     bestScore = state.score;
-    saveBestScore(bestScore);
+    saveBestScore(state.size, bestScore);
   }
 }
 
@@ -147,6 +183,22 @@ function refreshOverlay() {
   if (isWinScreen(state)) overlay.showWin();
   else if (state.over) overlay.showGameOver();
   else overlay.hide();
+}
+
+setupSizeSelect(document.getElementById('size-select'), state.size, handleSizeChange);
+
+/** Preenche o <select> de tamanhos ("3×3", "4×4", ...). */
+function setupSizeSelect(select, currentSize, onChange) {
+  select.replaceChildren(
+    ...SUPPORTED_SIZES.map((size) => {
+      const option = document.createElement('option');
+      option.value = String(size);
+      option.textContent = `${size}×${size}`;
+      return option;
+    }),
+  );
+  select.value = String(currentSize);
+  select.addEventListener('change', () => onChange(Number(select.value)));
 }
 
 document.getElementById('new-game').addEventListener('click', startNewGame);

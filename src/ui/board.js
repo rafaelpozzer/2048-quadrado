@@ -20,15 +20,23 @@ import { describeGrid } from './describe.js';
  * @param {{ board: HTMLElement, cells: HTMLElement, tiles: HTMLElement }} elements
  */
 export function createBoard({ board, cells, tiles }, size) {
-  board.style.setProperty('--grid-size', size);
   board.style.setProperty('--slide-duration', `${SLIDE_MS}ms`);
   board.style.setProperty('--pop-duration', `${POP_MS}ms`);
   board.style.setProperty('--appear-duration', `${APPEAR_MS}ms`);
   // O "+N" fica fora do tabuleiro, então esta vai no <html>.
   document.documentElement.style.setProperty('--score-gain-duration', `${SCORE_GAIN_MS}ms`);
-  cells.replaceChildren(...Array.from({ length: size * size }, createCellElement));
 
   let pendingTimer = null; // fim do deslizar em andamento (se houver)
+
+  /** Troca o tamanho da grade: refaz as células de fundo e avisa o CSS. */
+  function setSize(newSize) {
+    cancelPendingAnimation();
+    board.style.setProperty('--grid-size', newSize);
+    board.dataset.size = newSize;
+    cells.replaceChildren(...Array.from({ length: newSize * newSize }, createCellElement));
+    tiles.replaceChildren();
+  }
+  setSize(size);
 
   function cancelPendingAnimation() {
     if (pendingTimer !== null) {
@@ -100,7 +108,7 @@ export function createBoard({ board, cells, tiles }, size) {
     }, SLIDE_MS);
   }
 
-  return { render, animateMove };
+  return { render, animateMove, setSize };
 }
 
 function createCellElement() {

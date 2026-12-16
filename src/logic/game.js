@@ -17,7 +17,8 @@ import { canMove, createEmptyGrid, hasTileAtLeast } from './grid.js';
 import { move } from './move.js';
 import { spawnTile } from './spawn.js';
 
-export const GRID_SIZE = 4;
+export const GRID_SIZE = 4; // tamanho padrão
+export const SUPPORTED_SIZES = [3, 4, 5, 6]; // tamanhos que o jogador pode escolher
 export const WIN_VALUE = 2048;
 export const START_TILES = 2;
 

@@ -139,6 +139,7 @@ body {
 
 .toolbar-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -149,12 +150,12 @@ body {
 }
 
 .button:focus-visible,
-.theme-picker select:focus-visible {
+.picker select:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
 
-.theme-picker {
+.picker {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -162,7 +163,7 @@ body {
   color: var(--text-muted);
 }
 
-.theme-picker select {
+.picker select {
   font: inherit;
   color: var(--text);
   background: var(--panel-bg);
@@ -186,6 +187,16 @@ body {
   user-select: none;
   /* Deslizar o dedo no tabuleiro joga em vez de rolar ou dar zoom na página. */
   touch-action: none;
+}
+
+/* Grades maiores: peças menores pedem espaços e cantos menores. */
+.board[data-size='5'] {
+  --gap: clamp(5px, 1.8vmin, 11px);
+  --radius-tile: 8px;
+}
+.board[data-size='6'] {
+  --gap: clamp(4px, 1.4vmin, 9px);
+  --radius-tile: 6px;
 }
 
 .board-cells {
@@ -428,6 +439,16 @@ body {
   }
   .button {
     padding: 9px 12px;
+  }
+  /* Rótulos "Grade"/"Tema" somem da tela (leitores de tela ainda leem)
+     para os seletores e o botão de modo caberem numa linha só. */
+  .picker > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 

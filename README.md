@@ -37,6 +37,9 @@ npm run dev        # abre o jogo em http://localhost:5173
 
 - **Mover:** setas do teclado, **W A S D**, ou deslizar o dedo no tabuleiro.
 - **Desfazer:** botão "Desfazer" ou **Ctrl+Z** (volta 1 jogada).
+- **Grade:** 3×3, 4×4, 5×5 ou 6×6, no seletor "Grade". Cada tamanho tem
+  sua própria partida salva e seu próprio recorde; trocar de tamanho não
+  perde a partida do outro.
 - **Tema:** Neon, Pastel ou Terroso, no seletor "Tema".
 - **Modo de cor:** o botão ao lado do tema alterna entre *Auto* (segue o
   sistema), *Claro* e *Escuro*.
@@ -110,7 +113,8 @@ Constantes no topo dos arquivos de `src/logic/`:
 | O quê | Onde |
 |---|---|
 | Valor da vitória (2048) | `WIN_VALUE` em `game.js` |
-| Tamanho da grade (4) | `GRID_SIZE` em `game.js` |
+| Tamanho padrão da grade (4) | `GRID_SIZE` em `game.js` |
+| Tamanhos que dá para escolher | `SUPPORTED_SIZES` em `game.js` |
 | Peças no início (2) | `START_TILES` em `game.js` |
 | Chance de nascer 4 (10%) | `FOUR_PROBABILITY` em `spawn.js` |
 | Regra de fusão | `slideLine` em `move.js` |
@@ -126,8 +130,9 @@ Depois de mexer nas regras, rode `npm test`.
 | Tamanho máximo do tabuleiro, espaçamentos | `src/styles/variables.css` |
 
 ### Dados salvos
-Ficam no `localStorage` com o prefixo `2048-quadrado:` (`game`, `best`,
-`theme`, `mode`). Se você mudar o formato do estado do jogo, aumente
+Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-N` e `best-N`
+(partida e recorde da grade N×N), `size` (última grade escolhida), `theme`
+e `mode`. Se você mudar o formato do estado do jogo, aumente
 `SAVE_VERSION` em `src/storage/storage.js`: jogos salvos no formato antigo
 serão descartados em vez de quebrar o jogo.
 
@@ -146,7 +151,8 @@ serão descartados em vez de quebrar o jogo.
 
 ## Regras implementadas
 
-- Grade 4×4, começa com 2 peças. Cada peça nova nasce numa célula vazia
+- Grade 4×4 (ou 3×3, 5×5, 6×6), começa com 2 peças. A vitória é sempre ao
+  formar 2048, em qualquer tamanho. Cada peça nova nasce numa célula vazia
   aleatória: 2 (90%) ou 4 (10%).
 - Um movimento desliza todas as peças até onde der; peças iguais que se
   encontram viram uma só com a soma.

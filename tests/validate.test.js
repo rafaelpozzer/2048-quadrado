@@ -20,6 +20,10 @@ describe('isValidState', () => {
     expect(isValidState(afterMove)).toBe(true);
   });
 
+  test.each([3, 4, 5, 6])('aceita um jogo novo %i×%i', (size) => {
+    expect(isValidState(newGame(createRng(size), size).state)).toBe(true);
+  });
+
   test('aceita o estado depois de passar por JSON (como no localStorage)', () => {
     expect(isValidState(JSON.parse(JSON.stringify(afterMove)))).toBe(true);
   });
@@ -28,7 +32,9 @@ describe('isValidState', () => {
     ['null', null],
     ['texto', 'oi'],
     ['sem grade', { ...fresh, grid: undefined }],
-    ['grade 3×3', { ...fresh, grid: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }],
+    ['grade 3×3 num estado que diz size 4', { ...fresh, grid: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }],
+    ['tamanho não suportado (7)', newGame(createRng(1), 7).state],
+    ['size não é número', { ...fresh, size: '4' }],
     ['valor que não é potência de 2', { ...fresh, grid: [[3, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] }],
     ['peça de valor 1', { ...fresh, grid: [[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] }],
     ['pontuação negativa', { ...fresh, score: -4 }],
