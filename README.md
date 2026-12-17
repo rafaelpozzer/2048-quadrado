@@ -44,8 +44,21 @@ internet. No `npm run dev` o modo offline fica desligado de propósito.
 
 ## Como jogar
 
+Três modos, nas abas acima do tabuleiro:
+
+- **Clássico:** jogo livre, com desfazer e grade de 3×3 a 6×6.
+- **Diário:** o desafio do dia. Todo mundo recebe **as mesmas peças**
+  no mesmo dia (a "seed" do gerador vem da data). Uma tentativa só: sem
+  desfazer e sem novo jogo. No fim, "Compartilhar resultado" manda (ou
+  copia) a pontuação para desafiar alguém. Vira à meia-noite.
+- **3 minutos:** faça o máximo de pontos antes do tempo acabar. Grade 4×4,
+  sem desfazer. O relógio começa na 1ª jogada e pausa se você sair da aba
+  (volta a correr na próxima jogada).
+
+Cada modo tem sua própria partida salva, recorde e estatísticas.
+
 - **Mover:** setas do teclado, **W A S D**, ou deslizar o dedo no tabuleiro.
-- **Desfazer:** botão "Desfazer" ou **Ctrl+Z** (volta 1 jogada).
+- **Desfazer (Clássico):** botão "Desfazer" ou **Ctrl+Z** (volta 1 jogada).
 - **Grade:** 3×3, 4×4, 5×5 ou 6×6, no seletor "Grade". Cada tamanho tem
   sua própria partida salva e seu próprio recorde; trocar de tamanho não
   perde a partida do outro.
@@ -85,10 +98,13 @@ src/
     game.js             partida: novo jogo, jogada, vitória, derrota, desfazer
     validate.js         confere se um jogo salvo é válido antes de carregar
     stats.js            estatísticas: registrar partida, média, maior peça
+    modes.js            modos: seed do dia, texto de compartilhar, relógio
   ui/                 TELA
     board.js            desenha o tabuleiro e anima as jogadas
     hud.js              placar, "+N", botão desfazer, anúncios p/ leitor de tela
-    overlay.js          telas de vitória e de derrota
+    overlay.js          telas por cima do tabuleiro (vitória, fim, tempo)
+    modeTabs.js         abas Clássico · Diário · 3 minutos
+    countdown.js        cronômetro regressivo do modo 3 minutos
     statsPanel.js       painel de estatísticas
     theme.js            tema de cores e modo claro/escuro
     motion.js           durações das animações e "reduzir movimento"
@@ -140,6 +156,8 @@ Constantes no topo dos arquivos de `src/logic/`:
 | Peças no início (2) | `START_TILES` em `game.js` |
 | Chance de nascer 4 (10%) | `FOUR_PROBABILITY` em `spawn.js` |
 | Regra de fusão | `slideLine` em `move.js` |
+| Duração do modo contra o tempo (3 min) | `TIMED_DURATION_MS` em `modes.js` |
+| Grade dos modos Diário e 3 minutos (4×4) | `COMPETITIVE_SIZE` em `modes.js` |
 
 Depois de mexer nas regras, rode `npm test`.
 
@@ -159,9 +177,12 @@ Depois de mexer nas regras, rode `npm test`.
   jogar fora o cache antigo.
 
 ### Dados salvos
-Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-N`, `best-N`
-e `stats-N` (partida, recorde e estatísticas da grade N×N), `size` (última grade escolhida), `theme`
-e `mode`. Se você mudar o formato do estado do jogo, aumente
+Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-X`, `best-X`
+e `stats-X` (partida, recorde e estatísticas), onde X é o tamanho da grade
+no Clássico (`3` a `6`), `daily` ou `timed`; `game-mode` (último modo),
+`size` (última grade), `theme` e `mode` (claro/escuro). O desafio diário
+salva também a data e quantos números do gerador já foram usados, para
+continuar a mesma sequência de peças depois de recarregar. Se você mudar o formato do estado do jogo, aumente
 `SAVE_VERSION` em `src/storage/storage.js`: jogos salvos no formato antigo
 serão descartados em vez de quebrar o jogo.
 

@@ -46,6 +46,8 @@ export function isValidState(state) {
     typeof state.over === 'boolean' &&
     isValidPrevious(state.previous, state.size) &&
     // id é opcional: jogos salvos antes das estatísticas não têm.
-    (state.id === undefined || (typeof state.id === 'string' && state.id.length > 0))
+    (state.id === undefined || (typeof state.id === 'string' && state.id.length > 0)) &&
+    // timeUp é opcional: só existe no modo Contra o tempo.
+    (state.timeUp === undefined || typeof state.timeUp === 'boolean')
   );
 }

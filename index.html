@@ -26,8 +26,15 @@
             <span class="score-label">Recorde</span>
             <span class="score-value" id="best">0</span>
           </div>
+          <div class="score-box time-box" hidden>
+            <span class="score-label">Tempo</span>
+            <span class="score-value" id="time">3:00</span>
+          </div>
         </div>
       </header>
+
+      <nav class="mode-tabs" id="mode-tabs" aria-label="Modo de jogo"></nav>
+      <p class="mode-description" id="mode-description"></p>
 
       <div class="toolbar">
         <div class="toolbar-group">
@@ -53,16 +60,14 @@
 
         <div class="overlay" id="overlay" role="alertdialog" aria-labelledby="overlay-title" hidden>
           <p class="overlay-title" id="overlay-title"></p>
-          <div class="overlay-actions">
-            <button class="button" id="overlay-continue" type="button">Continuar jogando</button>
-            <button class="button button-secondary" id="overlay-new-game" type="button">Novo jogo</button>
-          </div>
+          <p class="overlay-text" id="overlay-text" hidden></p>
+          <div class="overlay-actions" id="overlay-actions"></div>
         </div>
       </div>
 
       <p class="hint">
         Junte peças iguais até chegar a <strong>2048</strong>.<br />
-        Setas, W A S D ou deslize o dedo · Ctrl+Z desfaz
+        Setas, W A S D ou deslize o dedo<span id="undo-hint"> · Ctrl+Z desfaz</span>
       </p>
 
       <div class="footer">
@@ -81,7 +86,7 @@
         </dl>
         <p class="dialog-note">
           Uma partida conta quando termina ou quando você começa outra depois de fazer pontos.
-          Cada tamanho de grade tem suas próprias estatísticas.
+          Cada modo (e cada tamanho de grade do Clássico) tem suas próprias estatísticas.
         </p>
         <form method="dialog" class="dialog-actions">
           <button class="button" type="submit">Fechar</button>

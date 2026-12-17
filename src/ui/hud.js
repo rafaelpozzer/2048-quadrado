@@ -1,9 +1,14 @@
-// HUD: placar (pontos e recorde), botão de desfazer e anúncios para
-// leitores de tela.
+// HUD: placar (pontos, recorde e tempo), botões e anúncios para leitores de tela.
 
+import { formatTime } from '../logic/modes.js';
 import { SCORE_GAIN_MS, prefersReducedMotion } from './motion.js';
 
-export function createHud({ score, best, undoButton, announcer }) {
+/** Abaixo disso o cronômetro fica destacado. */
+const LOW_TIME_MS = 10_000;
+
+export function createHud({ score, best, time, undoButton, newGameButton, announcer }) {
+  const timeBox = time.parentElement;
+
   return {
     setScore(value) {
       score.textContent = value;
@@ -13,8 +18,24 @@ export function createHud({ score, best, undoButton, announcer }) {
       best.textContent = value;
     },
 
-    setUndoEnabled(enabled) {
+    /** Mostra/esconde a caixa de tempo (só no modo Contra o tempo). */
+    setTimeVisible(visible) {
+      timeBox.hidden = !visible;
+    },
+
+    setTime(ms) {
+      time.textContent = formatTime(ms);
+      timeBox.classList.toggle('time-low', ms <= LOW_TIME_MS);
+    },
+
+    /** Desfazer só existe no modo clássico. */
+    setUndo({ visible, enabled }) {
+      undoButton.hidden = !visible;
       undoButton.disabled = !enabled;
+    },
+
+    setNewGameEnabled(enabled) {
+      newGameButton.disabled = !enabled;
     },
 
     /** "+N" que sobe e some em cima da caixa de pontos. */

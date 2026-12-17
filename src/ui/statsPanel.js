@@ -7,14 +7,15 @@ import { averageScore } from '../logic/stats.js';
 
 /**
  * @param elements { dialog, openButton, title }
- * @param getData  função que devolve { size, stats, bestScore } do momento
+ * @param getData  função que devolve { label, stats, bestScore } do momento
+ *                 (label: "4×4", "Desafio diário"...)
  */
 export function createStatsPanel({ dialog, openButton, title }, getData) {
   const format = (value) => value.toLocaleString('pt-BR');
 
   function fill() {
-    const { size, stats, bestScore } = getData();
-    title.textContent = `Estatísticas · ${size}×${size}`;
+    const { label, stats, bestScore } = getData();
+    title.textContent = `Estatísticas · ${label}`;
     const values = {
       gamesPlayed: format(stats.gamesPlayed),
       wins: format(stats.wins),

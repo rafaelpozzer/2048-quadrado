@@ -96,6 +96,61 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.score-box[hidden] {
+  display: none;
+}
+
+/* Cronômetro nos últimos 10 segundos. */
+.time-box.time-low .score-value {
+  color: var(--title-accent);
+}
+
+/* --------------------------- Abas de modo --------------------------- */
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+}
+
+.mode-tab {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mode-tab[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.mode-tab:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.mode-description {
+  margin: -6px 0 0;
+  min-height: 1.4em;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.toolbar .button[hidden],
+.picker[hidden] {
+  display: none;
+}
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -376,6 +431,20 @@ body {
   text-align: center;
 }
 
+.overlay-text {
+  margin: -8px 0 0;
+  max-width: 28ch;
+  text-align: center;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: pre-line; /* respeita a quebra de linha do resultado */
+  user-select: text;
+}
+
+.overlay-text[hidden] {
+  display: none;
+}
+
 .overlay-actions {
   display: flex;
   flex-wrap: wrap;
@@ -486,6 +555,8 @@ body {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'header board'
+      'tabs board'
+      'description board'
       'toolbar board'
       'hint board'
       'footer board';
@@ -495,6 +566,8 @@ body {
   }
   .header { grid-area: header; flex-wrap: wrap; }
   .toolbar { grid-area: toolbar; }
+  .mode-tabs { grid-area: tabs; }
+  .mode-description { grid-area: description; margin: 0; text-align: left; }
   .hint { grid-area: hint; text-align: left; }
   .footer { grid-area: footer; justify-content: flex-start; }
   .board {

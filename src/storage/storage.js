@@ -4,20 +4,24 @@
 // cheio, bloqueio por configuração). Nesses casos o jogo continua funcionando,
 // só não salva — por isso todo acesso passa por read/write com try/catch.
 //
-// Cada tamanho de grade tem seu próprio jogo salvo e seu próprio recorde:
-//   2048-quadrado:game-4, 2048-quadrado:best-4, 2048-quadrado:game-5, ...
+// Cada "vaga" (slot) tem seu próprio jogo salvo, recorde e estatísticas.
+// As vagas são: o tamanho da grade no modo clássico ("3", "4", "5", "6"),
+// "daily" (desafio diário) e "timed" (contra o tempo). Exemplos de chaves:
+//   2048-quadrado:game-4, 2048-quadrado:best-daily, 2048-quadrado:stats-timed
 
 import { GRID_SIZE, SUPPORTED_SIZES } from '../logic/game.js';
 import { isValidState } from '../logic/validate.js';
 import { createEmptyStats, isValidStats } from '../logic/stats.js';
+import { DEFAULT_GAME_MODE, isValidGameMode } from '../logic/modes.js';
 
 const PREFIX = '2048-quadrado:';
 
 const KEYS = {
-  best: (size) => `${PREFIX}best-${size}`,
-  game: (size) => `${PREFIX}game-${size}`,
-  stats: (size) => `${PREFIX}stats-${size}`,
+  best: (slot) => `${PREFIX}best-${slot}`,
+  game: (slot) => `${PREFIX}game-${slot}`,
+  stats: (slot) => `${PREFIX}stats-${slot}`,
   size: `${PREFIX}size`,
+  gameMode: `${PREFIX}game-mode`,
   theme: `${PREFIX}theme`,
   mode: `${PREFIX}mode`,
 };
@@ -64,46 +68,63 @@ export function migrateOldSaves() {
   }
 }
 
-export function loadBestScore(size) {
-  const value = Number(read(KEYS.best(size)));
+export function loadBestScore(slot) {
+  const value = Number(read(KEYS.best(slot)));
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-export function saveBestScore(size, score) {
-  write(KEYS.best(size), String(score));
+export function saveBestScore(slot, score) {
+  write(KEYS.best(slot), String(score));
 }
 
-/** Salva a partida em andamento (chamado depois de cada mudança). */
-export function saveGame(state) {
-  write(KEYS.game(state.size), JSON.stringify({ version: SAVE_VERSION, state }));
+/**
+ * Salva a partida em andamento (chamado depois de cada mudança).
+ * @param extra dados a mais do modo, ex.: { date, rngCalls } no diário,
+ *              { remainingMs } no contra o tempo
+ */
+export function saveGame(slot, state, extra = {}) {
+  write(KEYS.game(slot), JSON.stringify({ version: SAVE_VERSION, ...extra, state }));
 }
 
-/** Partida salva daquele tamanho, ou null se não houver uma válida. */
-export function loadGame(size) {
-  const raw = read(KEYS.game(size));
+/**
+ * Partida salva daquela vaga, ou null se não houver uma válida.
+ * Devolve { state, ...extra }: os dados a mais são conferidos por quem usa.
+ * @param size tamanho de grade que a partida precisa ter
+ */
+export function loadGame(slot, size) {
+  const raw = read(KEYS.game(slot));
   if (raw === null) return null;
   try {
-    const saved = JSON.parse(raw);
-    if (saved?.version !== SAVE_VERSION) return null;
-    const { state } = saved;
-    return isValidState(state) && state.size === size ? state : null;
+    const { version, ...saved } = JSON.parse(raw);
+    if (version !== SAVE_VERSION) return null;
+    return isValidState(saved.state) && saved.state.size === size ? saved : null;
   } catch {
     return null; // texto que não é JSON válido
   }
 }
 
-/** Estatísticas daquele tamanho (ficha vazia se não houver ou estiver estragada). */
-export function loadStats(size) {
+/** Estatísticas daquela vaga (ficha vazia se não houver ou estiver estragada). */
+export function loadStats(slot) {
   try {
-    const stats = JSON.parse(read(KEYS.stats(size)));
+    const stats = JSON.parse(read(KEYS.stats(slot)));
     return isValidStats(stats) ? stats : createEmptyStats();
   } catch {
     return createEmptyStats();
   }
 }
 
-export function saveStats(size, stats) {
-  write(KEYS.stats(size), JSON.stringify(stats));
+export function saveStats(slot, stats) {
+  write(KEYS.stats(slot), JSON.stringify(stats));
+}
+
+/** Último modo de jogo escolhido ('classic' se nunca escolheu). */
+export function loadGameMode() {
+  const mode = read(KEYS.gameMode);
+  return isValidGameMode(mode) ? mode : DEFAULT_GAME_MODE;
+}
+
+export function saveGameMode(mode) {
+  write(KEYS.gameMode, mode);
 }
 
 /** Último tamanho de grade escolhido (4 se nunca escolheu). */

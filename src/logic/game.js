@@ -12,6 +12,7 @@
 //   id: string             identifica a partida (para as estatísticas não
 //                          contarem a mesma partida duas vezes). Jogos salvos
 //                          antes das estatísticas não têm id; o main.js cria um.
+//   timeUp?: true          só no modo Contra o tempo, quando o tempo acabou
 // }
 //
 // Todas as funções devolvem um estado NOVO; o antigo nunca é modificado.
@@ -130,6 +131,15 @@ export function canUndo(state) {
 export function undo(state) {
   if (!canUndo(state)) return state;
   return { ...state, ...state.previous, previous: null };
+}
+
+/**
+ * Fim por tempo (modo Contra o tempo): a partida para como numa derrota,
+ * mas marcada com timeUp para a tela mostrar "Tempo esgotado".
+ */
+export function endByTime(state) {
+  if (state.over) return state;
+  return { ...state, over: true, timeUp: true };
 }
 
 /** "Continuar jogando" depois de formar 2048. */

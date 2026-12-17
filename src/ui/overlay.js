@@ -1,35 +1,46 @@
-// Telas de vitória e de derrota, que aparecem por cima do tabuleiro.
+// Telas por cima do tabuleiro (vitória, derrota, tempo esgotado, fim do
+// desafio diário). Cada tela tem um título, um texto opcional e botões.
 
 /**
- * @param elements  elementos do HTML (overlay, título e os dois botões)
- * @param handlers  { onContinue, onNewGame } — o que fazer em cada botão
+ * @param elements { overlay, title, text, actions } — elementos do HTML
  */
-export function createOverlay({ overlay, title, continueButton, newGameButton }, { onContinue, onNewGame }) {
-  continueButton.addEventListener('click', onContinue);
-  newGameButton.addEventListener('click', onNewGame);
-
-  // Guarda o que está aparecendo para não refazer (e não roubar o foco) à toa.
-  let current = null;
-
-  function show(kind, text, showContinue) {
-    if (current === kind) return;
-    current = kind;
-    title.textContent = text;
-    continueButton.hidden = !showContinue;
-    overlay.hidden = false;
-    // Foco no primeiro botão: dá para escolher só com Enter / Tab.
-    (showContinue ? continueButton : newGameButton).focus();
-  }
+export function createOverlay({ overlay, title, text, actions }) {
+  // Qual tela está aparecendo. Evita refazer a mesma tela (e roubar o foco).
+  let currentKey = null;
 
   return {
-    showWin() {
-      show('win', 'Você chegou a 2048!', true);
+    /**
+     * Mostra uma tela.
+     * @param key     identificador da tela (ex.: '4:over'); mesma key = não refaz
+     * @param content { title, text?, buttons: [{ label, onClick }] }
+     *                o primeiro botão é o principal e recebe o foco
+     */
+    show(key, content) {
+      if (currentKey === key) return;
+      currentKey = key;
+
+      title.textContent = content.title;
+      text.textContent = content.text ?? '';
+      text.hidden = !content.text;
+
+      actions.replaceChildren(
+        ...content.buttons.map(({ label, onClick }, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = index === 0 ? 'button' : 'button button-secondary';
+          button.textContent = label;
+          button.addEventListener('click', onClick);
+          return button;
+        }),
+      );
+
+      overlay.hidden = false;
+      // Foco no botão principal: dá para escolher só com Enter / Tab.
+      actions.firstElementChild?.focus();
     },
-    showGameOver() {
-      show('over', 'Fim de jogo', false);
-    },
+
     hide() {
-      current = null;
+      currentKey = null;
       overlay.hidden = true;
     },
   };
