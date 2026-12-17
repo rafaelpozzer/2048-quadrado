@@ -7,6 +7,10 @@
     <meta name="description" content="2048² — junte peças iguais e chegue a 2048." />
     <meta name="theme-color" content="#0b0d18" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- PWA: dados para instalar como app (ver public/manifest.webmanifest). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="2048²" />
     <title>2048²</title>
   </head>
   <body>
@@ -63,6 +67,7 @@
 
       <div class="footer">
         <button class="button button-secondary button-small" id="stats-open" type="button">Estatísticas</button>
+        <button class="button button-secondary button-small" id="install" type="button" hidden>Instalar app</button>
       </div>
 
       <dialog class="dialog" id="stats-dialog" aria-labelledby="stats-title">

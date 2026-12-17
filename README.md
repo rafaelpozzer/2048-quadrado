@@ -24,9 +24,18 @@ npm run dev        # abre o jogo em http://localhost:5173
 | `npm run test:watch` | Roda os testes de novo a cada mudança |
 | `npm run build` | Gera a versão final em `dist/` |
 | `npm run preview` | Abre a versão de `dist/` para conferir |
+| `npm run icons` | Gera de novo os ícones PNG do app (`public/icons/`) |
 
 **Testar no celular:** com o celular na mesma rede Wi-Fi, rode
 `npm run dev -- --host` e abra no celular o endereço "Network" que aparece.
+
+**Instalar como app / jogar offline (PWA):** funciona na versão final.
+Rode `npm run build` e `npm run preview` (ou publique a pasta `dist/` em
+qualquer hospedagem com HTTPS). No Chrome/Edge aparece o botão
+"Instalar app" abaixo do tabuleiro (ou o ícone de instalar na barra de
+endereço); no Android, "Adicionar à tela inicial"; no iPhone, Compartilhar →
+"Adicionar à Tela de Início". Depois da primeira visita, o jogo abre sem
+internet. No `npm run dev` o modo offline fica desligado de propósito.
 
 **Ver todos os temas lado a lado:** com o `npm run dev` rodando, abra
 `http://localhost:5173/temas.html`.
@@ -58,9 +67,16 @@ abrir a página continua de onde parou.
 ```
 index.html            página do jogo
 temas.html            pré-visualização de todos os temas (referência)
-public/favicon.svg    ícone da aba
+public/               arquivos copiados como estão para o build
+  favicon.svg           ícone da aba
+  manifest.webmanifest  dados do app instalável (nome, cores, ícones)
+  sw.js                 service worker: guarda os arquivos para jogar offline
+  icons/                ícones PNG do app (gerados por scripts/make-icons.mjs)
+scripts/
+  make-icons.mjs      desenha os ícones PNG sem bibliotecas (npm run icons)
 src/
   main.js             liga tudo: estado do jogo, controles, tela, salvamento
+  pwa.js              registra o service worker e o botão "Instalar app"
   logic/              REGRAS DO JOGO — funções puras, sem DOM, 100% testáveis
     random.js           gerador aleatório com "seed" (testes determinísticos)
     grid.js             grade: criar, células vazias, comparar, há movimentos?
@@ -134,6 +150,13 @@ Depois de mexer nas regras, rode `npm test`.
 | Distância mínima do swipe (30 px) | `SWIPE_MIN_DISTANCE` em `src/input/touch.js` |
 | Teclas | `KEY_TO_DIRECTION` em `src/input/keyboard.js` |
 | Tamanho máximo do tabuleiro, espaçamentos | `src/styles/variables.css` |
+
+### App instalável (PWA)
+- Nome, cores e ícones do app: `public/manifest.webmanifest`.
+- Ícones: mude o desenho em `scripts/make-icons.mjs` e rode `npm run icons`.
+- Modo offline: `public/sw.js`. Se mudar a lista de arquivos ou a forma de
+  guardar, troque o `CACHE_NAME` (ex.: `-v2` → `-v3`) para o navegador
+  jogar fora o cache antigo.
 
 ### Dados salvos
 Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-N`, `best-N`

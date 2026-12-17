@@ -388,6 +388,11 @@ body {
 .footer {
   display: flex;
   justify-content: center;
+  gap: 8px;
+}
+
+.footer .button[hidden] {
+  display: none;
 }
 
 .dialog {

@@ -26,6 +26,7 @@ import { createBoard } from './ui/board.js';
 import { createHud } from './ui/hud.js';
 import { createOverlay } from './ui/overlay.js';
 import { createStatsPanel } from './ui/statsPanel.js';
+import { registerServiceWorker, setupInstallButton } from './pwa.js';
 import { SLIDE_MS } from './ui/motion.js';
 import { DEFAULT_THEME, applyTheme, isValidTheme, setupModeToggle, setupThemeSelect } from './ui/theme.js';
 import { listenKeyboard } from './input/keyboard.js';
@@ -230,6 +231,9 @@ createStatsPanel(
   },
   () => ({ size: state.size, stats, bestScore }),
 );
+
+registerServiceWorker();
+setupInstallButton(document.getElementById('install'));
 
 document.getElementById('new-game').addEventListener('click', startNewGame);
 document.getElementById('undo').addEventListener('click', handleUndo);
