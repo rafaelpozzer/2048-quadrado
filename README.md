@@ -52,34 +52,43 @@ aparece na aba **Actions** do repositório.
 
 ## Como jogar
 
-Três modos, nas abas acima do tabuleiro:
+O jogo tem telas, como um app:
 
-- **Clássico:** jogo livre, com desfazer e grade de 3×3 a 6×6.
-- **Diário:** o desafio do dia. Todo mundo recebe **as mesmas peças**
-  no mesmo dia (a "seed" do gerador vem da data). Uma tentativa só: sem
-  desfazer e sem novo jogo. No fim, "Compartilhar resultado" manda (ou
-  copia) a pontuação para desafiar alguém. Vira à meia-noite.
-- **3 minutos:** faça o máximo de pontos antes do tempo acabar. Grade 4×4,
-  sem desfazer. O relógio começa na 1ª jogada e pausa se você sair da aba
-  (volta a correr na próxima jogada).
+- **Início:** botões **Jogar**, **Rankings** e **Configurações**.
+- **Jogar:** escolha o tamanho do **Clássico** (3×3, 4×4, 5×5 ou 6×6) ou um
+  dos desafios. O tamanho fica fixo durante a partida; para trocar, volte
+  ao menu. Cada tamanho guarda sua própria partida ("Continuar · N pts").
+- **Desafio diário:** a tela mostra a meta de hoje, a sequência de dias e
+  um **calendário** com os dias em que você completou (destacado) ou só
+  tentou (riscado) o desafio. Todo mundo recebe **as mesmas peças** no
+  mesmo dia, com uma tentativa só (sem desfazer e sem novo jogo).
+  - **Completar** = formar a peça-meta. Depois dá para continuar jogando
+    para fazer mais pontos.
+  - **A meta se adapta:** começa em 256 e dobra a cada 3 desafios
+    completados (512, 1024, 2048, 4096...), até a maior peça que cabe na
+    grade (131.072 no 4×4). Falhar 3 desafios seguidos desce um degrau,
+    então nunca fica impossível. Dias sem jogar não contam.
+  - No fim, "Compartilhar resultado" manda (ou copia) o resultado.
+- **3 minutos:** faça o máximo de pontos antes do tempo acabar (4×4, sem
+  desfazer). O relógio começa na 1ª jogada e pausa se você sair da tela do
+  jogo ou do app.
+- **Rankings:** abas Clássico (por tamanho), Diário e 3 minutos, com os
+  seus **10 melhores** resultados (salvos neste aparelho):
+  - melhores pontuações;
+  - **mais rápido até 2048** (Clássico) e **até a meta** (Diário): conta só
+    o tempo jogando;
+  - dias seguidos, melhor sequência e desafios completados;
+  - partidas, média de pontos e maior peça.
+- **Configurações:** tema (Neon, Pastel ou Terroso) e modo Automático
+  (segue o sistema), Claro ou Escuro.
 
-Cada modo tem sua própria partida salva, recorde e estatísticas.
+**Controles:** setas do teclado, **W A S D**, ou deslizar o dedo no
+tabuleiro. No Clássico, **Ctrl+Z** ou o botão "Desfazer" volta 1 jogada.
+O botão "voltar" do celular volta para a tela anterior.
 
-- **Mover:** setas do teclado, **W A S D**, ou deslizar o dedo no tabuleiro.
-- **Desfazer (Clássico):** botão "Desfazer" ou **Ctrl+Z** (volta 1 jogada).
-- **Grade:** 3×3, 4×4, 5×5 ou 6×6, no seletor "Grade". Cada tamanho tem
-  sua própria partida salva e seu próprio recorde; trocar de tamanho não
-  perde a partida do outro.
-- **Tema:** Neon, Pastel ou Terroso, no seletor "Tema".
-- **Estatísticas:** botão "Estatísticas" abaixo do tabuleiro: partidas,
-  vitórias, média de pontos, maior peça e recorde (de cada tamanho de grade).
-  Uma partida conta quando termina em derrota ou quando você começa outra
-  depois de ter feito pontos nela.
-- **Modo de cor:** o botão ao lado do tema alterna entre *Auto* (segue o
-  sistema), *Claro* e *Escuro*.
-
-A partida, o recorde, o tema e o modo ficam salvos no navegador: fechar e
-abrir a página continua de onde parou.
+Uma partida conta nas estatísticas e no ranking quando termina, ou quando
+você começa outra depois de ter feito pontos nela. Tudo fica salvo no
+navegador: fechar e abrir a página continua de onde parou.
 
 ---
 
@@ -107,13 +116,17 @@ src/
     validate.js         confere se um jogo salvo é válido antes de carregar
     stats.js            estatísticas: registrar partida, média, maior peça
     modes.js            modos: seed do dia, texto de compartilhar, relógio
+    daily.js            desafio diário: meta adaptável, sequências, calendário
+    rankings.js         os 10 melhores (pontos e tempos)
   ui/                 TELA
     board.js            desenha o tabuleiro e anima as jogadas
     hud.js              placar, "+N", botão desfazer, anúncios p/ leitor de tela
+    screens.js          troca de telas pelo endereço (#jogar, #diario, ...)
     overlay.js          telas por cima do tabuleiro (vitória, fim, tempo)
-    modeTabs.js         abas Clássico · Diário · 3 minutos
+    calendar.js         calendário do desafio diário
+    rankingsView.js     tela de rankings
     countdown.js        cronômetro regressivo do modo 3 minutos
-    statsPanel.js       painel de estatísticas
+    stopwatch.js        tempo de jogo da partida (ranking de tempo)
     theme.js            tema de cores e modo claro/escuro
     motion.js           durações das animações e "reduzir movimento"
     describe.js         descrição da grade em texto (leitores de tela)
@@ -166,6 +179,8 @@ Constantes no topo dos arquivos de `src/logic/`:
 | Regra de fusão | `slideLine` em `move.js` |
 | Duração do modo contra o tempo (3 min) | `TIMED_DURATION_MS` em `modes.js` |
 | Grade dos modos Diário e 3 minutos (4×4) | `COMPETITIVE_SIZE` em `modes.js` |
+| Meta inicial do diário e quando sobe/desce | `FIRST_TARGET`, `COMPLETIONS_TO_LEVEL_UP`, `FAILURES_TO_LEVEL_DOWN` em `daily.js` |
+| Quantas marcas cada ranking guarda (10) | `RANKING_SIZE` em `rankings.js` |
 
 Depois de mexer nas regras, rode `npm test`.
 
@@ -185,10 +200,11 @@ Depois de mexer nas regras, rode `npm test`.
   jogar fora o cache antigo.
 
 ### Dados salvos
-Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-X`, `best-X`
-e `stats-X` (partida, recorde e estatísticas), onde X é o tamanho da grade
+Ficam no `localStorage` com o prefixo `2048-quadrado:`: `game-X`, `best-X`,
+`stats-X` e `rankings-X` (partida, recorde, estatísticas e rankings), onde X é o tamanho da grade
 no Clássico (`3` a `6`), `daily` ou `timed`; `game-mode` (último modo),
-`size` (última grade), `theme` e `mode` (claro/escuro). O desafio diário
+`size` (última grade), `theme`, `mode` (claro/escuro) e `daily-history`
+(dias jogados no desafio: meta, pontos, se completou e o tempo). O desafio diário
 salva também a data e quantos números do gerador já foram usados, para
 continuar a mesma sequência de peças depois de recarregar. Se você mudar o formato do estado do jogo, aumente
 `SAVE_VERSION` em `src/storage/storage.js`: jogos salvos no formato antigo
@@ -201,7 +217,10 @@ serão descartados em vez de quebrar o jogo.
 - Contraste entre número e peça de pelo menos 4.5:1 em todos os temas.
 - Pontos ganhos, vitória e fim de jogo são anunciados para leitores de tela
   (`aria-live`); o tabuleiro tem uma descrição em texto atualizada a cada jogada.
-- Tudo funciona pelo teclado; as telas de vitória/derrota recebem o foco.
+- Tudo funciona pelo teclado; ao trocar de tela, o foco vai para o título
+  dela, e as telas de vitória/derrota focam o botão principal.
+- O calendário descreve cada dia em texto (ex.: "6 de dezembro: completou
+  a meta 512 em 1:06").
 - Com "reduzir movimento" ligado no sistema (`prefers-reduced-motion`),
   as animações são desligadas.
 
@@ -209,8 +228,9 @@ serão descartados em vez de quebrar o jogo.
 
 ## Regras implementadas
 
-- Grade 4×4 (ou 3×3, 5×5, 6×6), começa com 2 peças. A vitória é sempre ao
-  formar 2048, em qualquer tamanho. Cada peça nova nasce numa célula vazia
+- Grade 4×4 (ou 3×3, 5×5, 6×6), começa com 2 peças. A vitória é ao
+  formar 2048, em qualquer tamanho (no desafio diário, ao formar a meta do
+  dia). Cada peça nova nasce numa célula vazia
   aleatória: 2 (90%) ou 4 (10%).
 - Um movimento desliza todas as peças até onde der; peças iguais que se
   encontram viram uma só com a soma.

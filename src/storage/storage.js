@@ -13,6 +13,8 @@ import { GRID_SIZE, SUPPORTED_SIZES } from '../logic/game.js';
 import { isValidState } from '../logic/validate.js';
 import { createEmptyStats, isValidStats } from '../logic/stats.js';
 import { DEFAULT_GAME_MODE, isValidGameMode } from '../logic/modes.js';
+import { createEmptyRankings, isValidRankings } from '../logic/rankings.js';
+import { isValidHistory } from '../logic/daily.js';
 
 const PREFIX = '2048-quadrado:';
 
@@ -20,6 +22,8 @@ const KEYS = {
   best: (slot) => `${PREFIX}best-${slot}`,
   game: (slot) => `${PREFIX}game-${slot}`,
   stats: (slot) => `${PREFIX}stats-${slot}`,
+  rankings: (slot) => `${PREFIX}rankings-${slot}`,
+  dailyHistory: `${PREFIX}daily-history`,
   size: `${PREFIX}size`,
   gameMode: `${PREFIX}game-mode`,
   theme: `${PREFIX}theme`,
@@ -115,6 +119,34 @@ export function loadStats(slot) {
 
 export function saveStats(slot, stats) {
   write(KEYS.stats(slot), JSON.stringify(stats));
+}
+
+/** Rankings (10 melhores pontos e tempos) daquela vaga. */
+export function loadRankings(slot) {
+  try {
+    const rankings = JSON.parse(read(KEYS.rankings(slot)));
+    return isValidRankings(rankings) ? rankings : createEmptyRankings();
+  } catch {
+    return createEmptyRankings();
+  }
+}
+
+export function saveRankings(slot, rankings) {
+  write(KEYS.rankings(slot), JSON.stringify(rankings));
+}
+
+/** Histórico do desafio diário (ver src/logic/daily.js). */
+export function loadDailyHistory() {
+  try {
+    const history = JSON.parse(read(KEYS.dailyHistory));
+    return isValidHistory(history) ? history : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveDailyHistory(history) {
+  write(KEYS.dailyHistory, JSON.stringify(history));
 }
 
 /** Último modo de jogo escolhido ('classic' se nunca escolheu). */

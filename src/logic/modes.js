@@ -51,9 +51,13 @@ export function seedFromDateKey(key) {
 }
 
 /** Texto para compartilhar o resultado do desafio. */
-export function dailyShareText(key, score, bestTile) {
-  const [year, month, day] = key.split('-');
-  return `2048² · Desafio de ${day}/${month}/${year}\n${score.toLocaleString('pt-BR')} pontos · maior peça ${bestTile}`;
+export function dailyShareText({ date, score, bestTile, target, completed }) {
+  const [year, month, day] = date.split('-');
+  const result = completed ? `✓ Meta ${target} completada` : `✗ Meta ${target} não completada`;
+  return (
+    `2048² · Desafio de ${day}/${month}/${year}\n${result}\n` +
+    `${score.toLocaleString('pt-BR')} pontos · maior peça ${bestTile}`
+  );
 }
 
 // ------------------------------ Contra o tempo ------------------------------

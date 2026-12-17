@@ -68,9 +68,11 @@ describe('desafio diário', () => {
   });
 
   test('texto para compartilhar', () => {
-    expect(dailyShareText('2026-12-16', 12345, 512)).toBe(
-      '2048² · Desafio de 16/12/2026\n12.345 pontos · maior peça 512',
+    const base = { date: '2026-12-16', score: 12345, bestTile: 512, target: 512 };
+    expect(dailyShareText({ ...base, completed: true })).toBe(
+      '2048² · Desafio de 16/12/2026\n✓ Meta 512 completada\n12.345 pontos · maior peça 512',
     );
+    expect(dailyShareText({ ...base, completed: false })).toContain('✗ Meta 512 não completada');
   });
 });
 

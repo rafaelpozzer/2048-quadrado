@@ -13,6 +13,8 @@
 //                          contarem a mesma partida duas vezes). Jogos salvos
 //                          antes das estatísticas não têm id; o main.js cria um.
 //   timeUp?: true          só no modo Contra o tempo, quando o tempo acabou
+//   target?: number        peça que vence a partida; sem ele, 2048. O desafio
+//                          diário usa metas diferentes (256, 512, ...).
 // }
 //
 // Todas as funções devolvem um estado NOVO; o antigo nunca é modificado.
@@ -26,11 +28,17 @@ export const SUPPORTED_SIZES = [3, 4, 5, 6]; // tamanhos que o jogador pode esco
 export const WIN_VALUE = 2048;
 export const START_TILES = 2;
 
+/** Peça que vence esta partida (2048, ou a meta do desafio diário). */
+export function targetOf(state) {
+  return state.target ?? WIN_VALUE;
+}
+
 /**
  * Começa uma partida nova com 2 peças aleatórias.
+ * @param options { target } meta da partida (opcional; padrão 2048)
  * @returns {{ state, spawned: Array<{row,col,value}> }}
  */
-export function newGame(rng, size = GRID_SIZE) {
+export function newGame(rng, size = GRID_SIZE, options = {}) {
   let grid = createEmptyGrid(size);
   const spawned = [];
   for (let i = 0; i < START_TILES; i++) {
@@ -51,6 +59,7 @@ export function newGame(rng, size = GRID_SIZE) {
     // mesmas peças iniciais de antes.
     id: createGameId(rng),
   };
+  if (options.target !== undefined) state.target = options.target;
   return { state, spawned };
 }
 
@@ -97,7 +106,7 @@ export function applyMove(state, direction, rng) {
     ...state,
     grid,
     score: state.score + result.points,
-    won: state.won || hasTileAtLeast(grid, WIN_VALUE),
+    won: state.won || hasTileAtLeast(grid, targetOf(state)),
     over: !canMove(grid),
     previous: {
       grid: state.grid,

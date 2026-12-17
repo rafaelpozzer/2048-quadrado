@@ -14,84 +14,164 @@
     <title>2048²</title>
   </head>
   <body>
+    <!--
+      O jogo tem várias telas, e só uma aparece por vez (as outras ficam com
+      "hidden"). Quem troca de tela é src/ui/screens.js, pelo endereço:
+      #jogar, #diario, #jogo, #config, #ranking (sem nada = início).
+    -->
     <main class="app">
-      <header class="header">
-        <h1 class="title" aria-label="2048 ao quadrado">2048<span class="title-power" aria-hidden="true">²</span></h1>
-        <div class="scores">
-          <div class="score-box">
-            <span class="score-label">Pontos</span>
-            <span class="score-value" id="score">0</span>
+      <!-- ============================ INÍCIO ============================ -->
+      <section class="screen screen-home" id="screen-home" data-screen="home">
+        <div class="home-hero">
+          <h1 class="title title-big" tabindex="-1" aria-label="2048 ao quadrado">
+            2048<span class="title-power" aria-hidden="true">²</span>
+          </h1>
+          <p class="home-tagline">Junte peças iguais até chegar a 2048.</p>
+          <div class="home-tiles" id="home-tiles" aria-hidden="true"></div>
+        </div>
+        <nav class="home-menu" aria-label="Menu principal">
+          <a class="button button-big" href="#jogar">Jogar</a>
+          <a class="button button-secondary button-big" href="#ranking">Rankings</a>
+          <a class="button button-secondary button-big" href="#config">Configurações</a>
+          <button class="button button-secondary button-small" id="install" type="button" hidden>
+            Instalar app
+          </button>
+        </nav>
+      </section>
+
+      <!-- ============================= JOGAR ============================ -->
+      <section class="screen" id="screen-play" data-screen="play" hidden>
+        <div class="screen-bar">
+          <a class="back" href="#">‹ Início</a>
+          <h2 class="screen-title" tabindex="-1">Jogar</h2>
+        </div>
+
+        <h3 class="section-title">Clássico</h3>
+        <p class="section-note">Escolha o tamanho da grade. Ele fica fixo durante a partida.</p>
+        <div class="size-cards" id="size-cards"></div>
+
+        <h3 class="section-title">Desafios</h3>
+        <div class="mode-cards">
+          <a class="mode-card" href="#diario">
+            <span class="mode-card-name">Desafio diário</span>
+            <span class="mode-card-info" id="daily-card-info"></span>
+          </a>
+          <button class="mode-card" id="timed-card" type="button">
+            <span class="mode-card-name">3 minutos</span>
+            <span class="mode-card-info" id="timed-card-info"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================= DESAFIO DIÁRIO ======================== -->
+      <section class="screen" id="screen-daily" data-screen="daily" hidden>
+        <div class="screen-bar">
+          <a class="back" href="#jogar">‹ Jogar</a>
+          <h2 class="screen-title" tabindex="-1">Desafio diário</h2>
+        </div>
+
+        <div class="daily-today">
+          <div class="daily-goal">
+            <span class="daily-goal-label">Meta de hoje</span>
+            <span class="daily-goal-tile" id="daily-goal-tile"></span>
           </div>
-          <div class="score-box">
-            <span class="score-label">Recorde</span>
-            <span class="score-value" id="best">0</span>
+          <p class="daily-status" id="daily-status"></p>
+          <button class="button button-big" id="daily-play" type="button">Jogar</button>
+        </div>
+
+        <div class="stat-tiles">
+          <div class="stat-tile"><span class="stat-value" id="daily-streak">0</span><span class="stat-label">dias seguidos</span></div>
+          <div class="stat-tile"><span class="stat-value" id="daily-best-streak">0</span><span class="stat-label">melhor sequência</span></div>
+          <div class="stat-tile"><span class="stat-value" id="daily-completed">0</span><span class="stat-label">completados</span></div>
+        </div>
+
+        <div class="calendar">
+          <div class="calendar-head">
+            <button class="calendar-nav" id="calendar-prev" type="button" aria-label="Mês anterior">‹</button>
+            <h3 class="calendar-title" id="calendar-title" aria-live="polite"></h3>
+            <button class="calendar-nav" id="calendar-next" type="button" aria-label="Próximo mês">›</button>
           </div>
-          <div class="score-box time-box" hidden>
-            <span class="score-label">Tempo</span>
-            <span class="score-value" id="time">3:00</span>
-          </div>
+          <div class="calendar-grid" id="calendar-grid" role="grid"></div>
+          <ul class="calendar-legend">
+            <li><span class="legend-dot day-done"></span>Completou</li>
+            <li><span class="legend-dot day-tried"></span>Tentou</li>
+            <li><span class="legend-dot day-today"></span>Hoje</li>
+          </ul>
         </div>
-      </header>
 
-      <nav class="mode-tabs" id="mode-tabs" aria-label="Modo de jogo"></nav>
-      <p class="mode-description" id="mode-description"></p>
-
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <button class="button" id="new-game" type="button">Novo jogo</button>
-          <button class="button button-secondary" id="undo" type="button" disabled>Desfazer</button>
-        </div>
-        <div class="toolbar-group">
-          <label class="picker">
-            <span>Grade</span>
-            <select id="size-select"></select>
-          </label>
-          <label class="picker">
-            <span>Tema</span>
-            <select id="theme-select"></select>
-          </label>
-          <button class="button button-secondary button-small" id="mode-toggle" type="button"></button>
-        </div>
-      </div>
-
-      <div class="board" id="board">
-        <div class="board-cells" id="cells" aria-hidden="true"></div>
-        <div class="board-tiles" id="tiles" role="img" aria-label="Tabuleiro"></div>
-
-        <div class="overlay" id="overlay" role="alertdialog" aria-labelledby="overlay-title" hidden>
-          <p class="overlay-title" id="overlay-title"></p>
-          <p class="overlay-text" id="overlay-text" hidden></p>
-          <div class="overlay-actions" id="overlay-actions"></div>
-        </div>
-      </div>
-
-      <p class="hint">
-        Junte peças iguais até chegar a <strong>2048</strong>.<br />
-        Setas, W A S D ou deslize o dedo<span id="undo-hint"> · Ctrl+Z desfaz</span>
-      </p>
-
-      <div class="footer">
-        <button class="button button-secondary button-small" id="stats-open" type="button">Estatísticas</button>
-        <button class="button button-secondary button-small" id="install" type="button" hidden>Instalar app</button>
-      </div>
-
-      <dialog class="dialog" id="stats-dialog" aria-labelledby="stats-title">
-        <h2 class="dialog-title" id="stats-title">Estatísticas</h2>
-        <dl class="stats-list">
-          <div><dt>Partidas</dt><dd data-stat="gamesPlayed">0</dd></div>
-          <div><dt>Vitórias</dt><dd data-stat="wins">0</dd></div>
-          <div><dt>Média de pontos</dt><dd data-stat="average">0</dd></div>
-          <div><dt>Maior peça</dt><dd data-stat="bestTile">—</dd></div>
-          <div class="stats-wide"><dt>Recorde</dt><dd data-stat="best">0</dd></div>
-        </dl>
-        <p class="dialog-note">
-          Uma partida conta quando termina ou quando você começa outra depois de fazer pontos.
-          Cada modo (e cada tamanho de grade do Clássico) tem suas próprias estatísticas.
+        <p class="section-note">
+          Todo mundo recebe as mesmas peças no mesmo dia, e você tem uma tentativa. Complete
+          3 desafios e a meta dobra; falhe 3 seguidos e ela volta um degrau.
         </p>
-        <form method="dialog" class="dialog-actions">
-          <button class="button" type="submit">Fechar</button>
-        </form>
-      </dialog>
+      </section>
+
+      <!-- ============================== JOGO ============================= -->
+      <section class="screen screen-game" id="screen-game" data-screen="game" hidden>
+        <div class="game-bar">
+          <a class="back" id="game-back" href="#jogar">‹ Menu</a>
+          <h2 class="game-mode" id="game-mode" tabindex="-1"></h2>
+        </div>
+
+        <header class="header">
+          <div class="scores">
+            <div class="score-box">
+              <span class="score-label">Pontos</span>
+              <span class="score-value" id="score">0</span>
+            </div>
+            <div class="score-box">
+              <span class="score-label">Recorde</span>
+              <span class="score-value" id="best">0</span>
+            </div>
+            <div class="score-box time-box" hidden>
+              <span class="score-label">Tempo</span>
+              <span class="score-value" id="time">3:00</span>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button class="button" id="new-game" type="button">Novo jogo</button>
+            <button class="button button-secondary" id="undo" type="button" disabled>Desfazer</button>
+          </div>
+        </header>
+
+        <div class="board" id="board">
+          <div class="board-cells" id="cells" aria-hidden="true"></div>
+          <div class="board-tiles" id="tiles" role="img" aria-label="Tabuleiro"></div>
+
+          <div class="overlay" id="overlay" role="alertdialog" aria-labelledby="overlay-title" hidden>
+            <p class="overlay-title" id="overlay-title"></p>
+            <p class="overlay-text" id="overlay-text" hidden></p>
+            <div class="overlay-actions" id="overlay-actions"></div>
+          </div>
+        </div>
+
+        <p class="hint" id="game-hint"></p>
+      </section>
+
+      <!-- ========================= CONFIGURAÇÕES ========================= -->
+      <section class="screen" id="screen-settings" data-screen="settings" hidden>
+        <div class="screen-bar">
+          <a class="back" href="#">‹ Início</a>
+          <h2 class="screen-title" tabindex="-1">Configurações</h2>
+        </div>
+
+        <h3 class="section-title" id="theme-label">Tema</h3>
+        <div class="choice-list" id="theme-choices" role="group" aria-labelledby="theme-label"></div>
+
+        <h3 class="section-title" id="mode-label">Claro ou escuro</h3>
+        <div class="segmented" id="mode-choices" role="group" aria-labelledby="mode-label"></div>
+      </section>
+
+      <!-- ============================ RANKINGS =========================== -->
+      <section class="screen" id="screen-rankings" data-screen="rankings" hidden>
+        <div class="screen-bar">
+          <a class="back" href="#">‹ Início</a>
+          <h2 class="screen-title" tabindex="-1">Rankings</h2>
+        </div>
+        <div class="segmented" id="ranking-tabs" role="group" aria-label="Modo"></div>
+        <div class="segmented segmented-small" id="ranking-sizes" role="group" aria-label="Tamanho da grade"></div>
+        <div class="ranking-body" id="ranking-body"></div>
+        <p class="section-note">Seus 10 melhores resultados, salvos neste aparelho.</p>
+      </section>
 
       <!-- Leitores de tela anunciam o que for escrito aqui. -->
       <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>

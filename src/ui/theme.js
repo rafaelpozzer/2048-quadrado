@@ -20,34 +20,63 @@ export function applyTheme(id) {
   updateBrowserThemeColor();
 }
 
-/** Preenche o <select> de temas e avisa quando o jogador troca. */
-export function setupThemeSelect(select, currentId, onChange) {
-  select.replaceChildren(
-    ...THEMES.map(({ id, name }) => {
-      const option = document.createElement('option');
-      option.value = id;
-      option.textContent = name;
-      return option;
-    }),
-  );
-  select.value = currentId;
-  select.addEventListener('change', () => onChange(select.value));
+/**
+ * Botões de escolha (um por opção). aria-pressed diz qual está escolhido.
+ * @param container  onde criar os botões
+ * @param options    [{ id, html }] — html é o conteúdo do botão
+ * @returns função select(id) que marca a opção escolhida
+ */
+function createChoiceButtons(container, options, className, onPick) {
+  const buttons = options.map(({ id, html }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.dataset.id = id;
+    button.innerHTML = html; // conteúdo fixo, escrito aqui mesmo (não vem do jogador)
+    button.addEventListener('click', () => onPick(id));
+    return button;
+  });
+  container.replaceChildren(...buttons);
+  return (selectedId) => {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.id === selectedId));
+    }
+  };
+}
+
+/** Peças de amostra mostradas em cada opção de tema. */
+const SWATCH_VALUES = [8, 64, 256, 512, 1024];
+
+/** Tela de configurações: um cartão por tema, com amostras das cores. */
+export function setupThemeChoices(container, currentId, onChange) {
+  const options = THEMES.map(({ id, name }) => ({
+    id,
+    html:
+      `<span class="choice-swatches" data-theme="${id}">` +
+      SWATCH_VALUES.map((v) => `<span style="background: var(--t${v}-bg)"></span>`).join('') +
+      `</span><span class="choice-name">${name}</span>`,
+  }));
+  const select = createChoiceButtons(container, options, 'choice', (id) => {
+    select(id);
+    onChange(id);
+  });
+  select(currentId);
 }
 
 // ----------------------------- Modo claro/escuro -----------------------------
 //
-// O jogador escolhe entre 3 preferências, nesta ordem ao clicar no botão:
+// O jogador escolhe entre 3 preferências:
 //   auto   → segue o sistema (e muda junto se o sistema mudar)
 //   light  → sempre claro
 //   dark   → sempre escuro
 
 export const MODE_PREFERENCES = ['auto', 'light', 'dark'];
 
-// ︎ pede a versão "texto" do símbolo, e não um emoji colorido.
+// \uFE0E pede a versão "texto" do símbolo, e não um emoji colorido.
 const MODE_TEXT = {
-  auto: { icon: '◐', label: 'Auto' },
-  light: { icon: '☀︎', label: 'Claro' },
-  dark: { icon: '☾︎', label: 'Escuro' },
+  auto: '◐ Automático',
+  light: '☀\uFE0E Claro',
+  dark: '☾\uFE0E Escuro',
 };
 
 export function isValidModePreference(value) {
@@ -55,33 +84,30 @@ export function isValidModePreference(value) {
 }
 
 /**
- * Liga o botão de modo.
- * @param {HTMLButtonElement} button
+ * Liga os botões de modo (Automático, Claro, Escuro) e aplica a preferência.
  * @param {string|null} initialPreference preferência salva (ou null)
  * @param {(preference: string) => void} onChange chamado quando o jogador troca
  */
-export function setupModeToggle(button, initialPreference, onChange) {
+export function setupModeChoices(container, initialPreference, onChange) {
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   let preference = isValidModePreference(initialPreference) ? initialPreference : 'auto';
 
   function apply() {
     const mode = preference === 'auto' ? (systemDark.matches ? 'dark' : 'light') : preference;
     document.documentElement.dataset.mode = mode;
-
-    const { icon, label } = MODE_TEXT[preference];
-    button.textContent = `${icon} ${label}`;
-    button.setAttribute('aria-label', `Modo de cor: ${label}. Clique para trocar.`);
     updateBrowserThemeColor();
   }
 
-  systemDark.addEventListener('change', apply); // só faz diferença no "auto"
-  button.addEventListener('click', () => {
-    const next = (MODE_PREFERENCES.indexOf(preference) + 1) % MODE_PREFERENCES.length;
-    preference = MODE_PREFERENCES[next];
+  const options = MODE_PREFERENCES.map((id) => ({ id, html: MODE_TEXT[id] }));
+  const select = createChoiceButtons(container, options, 'segment', (id) => {
+    preference = id;
+    select(id);
     apply();
-    onChange(preference);
+    onChange(id);
   });
 
+  systemDark.addEventListener('change', apply); // só faz diferença no "auto"
+  select(preference);
   apply();
 }
 

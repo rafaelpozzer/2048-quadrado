@@ -48,6 +48,8 @@ export function isValidState(state) {
     // id é opcional: jogos salvos antes das estatísticas não têm.
     (state.id === undefined || (typeof state.id === 'string' && state.id.length > 0)) &&
     // timeUp é opcional: só existe no modo Contra o tempo.
-    (state.timeUp === undefined || typeof state.timeUp === 'boolean')
+    (state.timeUp === undefined || typeof state.timeUp === 'boolean') &&
+    // target é opcional: só existe no desafio diário (potência de 2, ≥ 4).
+    (state.target === undefined || (isValidTileValue(state.target) && state.target >= 4))
   );
 }
