@@ -37,6 +37,14 @@ endereço); no Android, "Adicionar à tela inicial"; no iPhone, Compartilhar →
 "Adicionar à Tela de Início". Depois da primeira visita, o jogo abre sem
 internet. No `npm run dev` o modo offline fica desligado de propósito.
 
+**Publicar na internet (GitHub Pages):** o arquivo
+`.github/workflows/deploy.yml` publica o jogo sozinho a cada `git push`
+para a branch `main`. Ele roda os testes, faz o build e publica `dist/`
+(se um teste falhar, nada é publicado). Na primeira vez, ative em
+Settings → Pages → Source: **GitHub Actions**. O endereço fica
+`https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`, e o andamento
+aparece na aba **Actions** do repositório.
+
 **Ver todos os temas lado a lado:** com o `npm run dev` rodando, abra
 `http://localhost:5173/temas.html`.
 
