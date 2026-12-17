@@ -373,6 +373,7 @@ a.button {
   .tile-merged,
   .tile-new,
   .score-gain { animation: none; }
+  .howto-arrow { animation: none; } /* a seta aparece parada */
 }
 
 /* ----------------------- Telas de vitória/derrota ----------------------- */
@@ -390,6 +391,12 @@ a.button {
   border-radius: var(--radius-board);
   background: var(--overlay-bg);
   backdrop-filter: blur(3px);
+}
+
+/* Pausa: cobre o tabuleiro todo (não dá para ver as peças com o relógio parado). */
+.overlay.overlay-solid {
+  background: var(--board-bg);
+  backdrop-filter: none;
 }
 
 .overlay[hidden] {
@@ -456,8 +463,15 @@ a.button {
 }
 
 .game-mode {
+  flex: 1;
+  min-width: 0;
   font-size: 1.05rem;
   color: var(--text-muted);
+}
+
+.pause-button {
+  flex: none;
+  min-height: 40px;
 }
 
 .section-title {
@@ -870,6 +884,124 @@ a.button {
   font-size: 0.85rem;
 }
 
+/* ----------------------------- Como jogar ----------------------------- */
+
+.board.howto-board {
+  max-width: min(100%, 320px);
+  /* O exemplo não se joga com o dedo: a página pode rolar normalmente. */
+  touch-action: auto;
+}
+
+/* Seta grande que mostra a direção da jogada de exemplo. */
+.howto-arrow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--text);
+  text-shadow: 0 2px 12px var(--board-bg);
+  pointer-events: none;
+  animation: howto-nudge 600ms ease-in-out infinite alternate;
+}
+
+.howto-arrow[hidden],
+.howto-badge[hidden] {
+  display: none;
+}
+
+.howto-arrow[data-direction='left'] { --dx: -14px; --dy: 0; }
+.howto-arrow[data-direction='right'] { --dx: 14px; --dy: 0; }
+.howto-arrow[data-direction='up'] { --dx: 0; --dy: -14px; }
+.howto-arrow[data-direction='down'] { --dx: 0; --dy: 14px; }
+
+@keyframes howto-nudge {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Selo "Você venceu!" / "Fim de jogo" por cima do exemplo. */
+.howto-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.howto-score {
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.howto-score strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+/* Altura mínima de 3 linhas: o texto muda sem fazer a página "pular". */
+.howto-caption {
+  margin: 0;
+  min-height: 4.8em;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.howto-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Bolinha pequena no desenho, mas com área de toque confortável. */
+.howto-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.howto-dot::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--cell-bg);
+}
+
+.howto-dot[aria-current='true']::before {
+  background: var(--accent);
+  transform: scale(1.3);
+}
+
+.howto-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.howto-controls .button {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
 /* ------------------------------ Rankings ------------------------------ */
 
 .ranking-body {
@@ -975,7 +1107,7 @@ a.button {
   .game-bar { grid-area: bar; }
   .screen-game .header { grid-area: header; flex-direction: column; align-items: flex-start; }
   .screen-game .hint { grid-area: hint; text-align: left; }
-  .board {
+  .screen-game .board {
     grid-area: board;
     width: calc(100dvh - 20px);
     max-width: none;
@@ -1003,6 +1135,10 @@ a.button {
   .rank-list li {
     gap: 6px;
     padding: 10px;
+  }
+  .screen-home {
+    min-height: calc(100dvh - 24px);
+    gap: 18px;
   }
 }
 

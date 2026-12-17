@@ -15,10 +15,10 @@ const KEY_TO_DIRECTION = {
 };
 
 /**
- * Chama onDirection('up' | 'down' | 'left' | 'right') a cada tecla de movimento
- * e onUndo() com Ctrl+Z (ou Cmd+Z no Mac).
+ * Chama onDirection('up' | 'down' | 'left' | 'right') a cada tecla de movimento,
+ * onUndo() com Ctrl+Z (ou Cmd+Z no Mac) e onPause() com Esc ou P.
  */
-export function listenKeyboard({ onDirection, onUndo }) {
+export function listenKeyboard({ onDirection, onUndo, onPause }) {
   window.addEventListener('keydown', (event) => {
     // Setas dentro de um <select> servem para trocar a opção, não para jogar;
     // e com um painel (<dialog>) aberto, o jogo fica parado.
@@ -32,6 +32,11 @@ export function listenKeyboard({ onDirection, onUndo }) {
 
     // Outros atalhos do navegador (Ctrl+A, etc.) não são jogadas.
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (event.code === 'Escape' || event.code === 'KeyP') {
+      onPause();
+      return;
+    }
 
     const direction = KEY_TO_DIRECTION[event.code];
     if (!direction) return;

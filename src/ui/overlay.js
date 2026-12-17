@@ -12,12 +12,15 @@ export function createOverlay({ overlay, title, text, actions }) {
     /**
      * Mostra uma tela.
      * @param key     identificador da tela (ex.: '4:over'); mesma key = não refaz
-     * @param content { title, text?, buttons: [{ label, onClick }] }
-     *                o primeiro botão é o principal e recebe o foco
+     * @param content { title, text?, buttons: [{ label, onClick }], solid? }
+     *                o primeiro botão é o principal e recebe o foco;
+     *                solid esconde o tabuleiro por completo (usado na pausa,
+     *                para ninguém pensar na jogada com o relógio parado)
      */
     show(key, content) {
       if (currentKey === key) return;
       currentKey = key;
+      overlay.classList.toggle('overlay-solid', Boolean(content.solid));
 
       title.textContent = content.title;
       text.textContent = content.text ?? '';

@@ -1,6 +1,7 @@
 // Troca de telas pelo endereço da página (o "#" no fim da URL).
 //
-//   (vazio) → Início      #jogar → Jogar       #diario → Desafio diário
+//   (vazio) → Início      #como-jogar → Como jogar
+//   #jogar → Jogar         #diario → Desafio diário
 //   #jogo   → Jogo        #config → Configurações   #ranking → Rankings
 //
 // Por que pelo endereço? Assim o botão "voltar" do navegador e do celular
@@ -8,6 +9,7 @@
 
 const ROUTES = {
   '': 'home',
+  'como-jogar': 'howto',
   jogar: 'play',
   diario: 'daily',
   jogo: 'game',

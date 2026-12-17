@@ -25,6 +25,10 @@ export function createStopwatch() {
       since = null;
     },
 
+    get running() {
+      return since !== null;
+    },
+
     /** Tempo total em milissegundos (inteiro). */
     get elapsed() {
       return Math.round(saved + (since === null ? 0 : Date.now() - since));

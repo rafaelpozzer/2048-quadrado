@@ -31,12 +31,40 @@
         </div>
         <nav class="home-menu" aria-label="Menu principal">
           <a class="button button-big" href="#jogar">Jogar</a>
+          <a class="button button-secondary button-big" href="#como-jogar">Como jogar</a>
           <a class="button button-secondary button-big" href="#ranking">Rankings</a>
           <a class="button button-secondary button-big" href="#config">Configurações</a>
           <button class="button button-secondary button-small" id="install" type="button" hidden>
             Instalar app
           </button>
         </nav>
+      </section>
+
+      <!-- =========================== COMO JOGAR ========================== -->
+      <section class="screen" id="screen-howto" data-screen="howto" hidden>
+        <div class="screen-bar">
+          <a class="back" href="#">‹ Início</a>
+          <h2 class="screen-title" tabindex="-1">Como jogar</h2>
+        </div>
+
+        <div class="board howto-board" id="howto-board">
+          <div class="board-cells" id="howto-cells" aria-hidden="true"></div>
+          <div class="board-tiles" id="howto-tiles" role="img" aria-label="Tabuleiro de exemplo"></div>
+          <div class="howto-arrow" id="howto-arrow" aria-hidden="true" hidden></div>
+          <div class="howto-badge" id="howto-badge" hidden></div>
+        </div>
+
+        <p class="howto-score">Pontos: <strong id="howto-score">0</strong></p>
+        <p class="howto-caption" id="howto-caption"></p>
+
+        <div class="howto-dots" id="howto-dots" role="group" aria-label="Passos"></div>
+        <div class="howto-controls">
+          <button class="button button-secondary" id="howto-prev" type="button">‹ Anterior</button>
+          <button class="button button-secondary" id="howto-play" type="button">❚❚ Pausar</button>
+          <button class="button button-secondary" id="howto-next" type="button">Próximo ›</button>
+        </div>
+
+        <a class="button button-big" href="#jogar">Jogar agora</a>
       </section>
 
       <!-- ============================= JOGAR ============================ -->
@@ -110,6 +138,9 @@
         <div class="game-bar">
           <a class="back" id="game-back" href="#jogar">‹ Menu</a>
           <h2 class="game-mode" id="game-mode" tabindex="-1"></h2>
+          <button class="button button-secondary button-small pause-button" id="pause" type="button" aria-label="Pausar (Esc)">
+            <span aria-hidden="true">❚❚</span> Pausar
+          </button>
         </div>
 
         <header class="header">

@@ -54,7 +54,10 @@ aparece na aba **Actions** do repositório.
 
 O jogo tem telas, como um app:
 
-- **Início:** botões **Jogar**, **Rankings** e **Configurações**.
+- **Início:** botões **Jogar**, **Como jogar**, **Rankings** e **Configurações**.
+- **Como jogar:** um tabuleiro de exemplo se joga sozinho, passo a passo,
+  explicando o objetivo e as regras (deslizar, juntar, peça nova, juntar
+  só uma vez, vencer e perder). Dá para pausar e ir passo a passo.
 - **Jogar:** escolha o tamanho do **Clássico** (3×3, 4×4, 5×5 ou 6×6) ou um
   dos desafios. O tamanho fica fixo durante a partida; para trocar, volte
   ao menu. Cada tamanho guarda sua própria partida ("Continuar · N pts").
@@ -84,6 +87,11 @@ O jogo tem telas, como um app:
 
 **Controles:** setas do teclado, **W A S D**, ou deslizar o dedo no
 tabuleiro. No Clássico, **Ctrl+Z** ou o botão "Desfazer" volta 1 jogada.
+
+**Pausa:** botão "Pausar" (ou **Esc** / **P**). O tempo para, o tabuleiro
+fica coberto e aparecem **Continuar**, **Reiniciar** e **Sair**. No
+desafio diário não há "Reiniciar" (é uma tentativa por dia). Sair do app no
+meio de uma partida também pausa.
 O botão "voltar" do celular volta para a tela anterior.
 
 Uma partida conta nas estatísticas e no ranking quando termina, ou quando
@@ -118,10 +126,12 @@ src/
     modes.js            modos: seed do dia, texto de compartilhar, relógio
     daily.js            desafio diário: meta adaptável, sequências, calendário
     rankings.js         os 10 melhores (pontos e tempos)
+    tutorial.js         roteiro do "Como jogar" (passos e jogadas de exemplo)
   ui/                 TELA
     board.js            desenha o tabuleiro e anima as jogadas
     hud.js              placar, "+N", botão desfazer, anúncios p/ leitor de tela
     screens.js          troca de telas pelo endereço (#jogar, #diario, ...)
+    howTo.js            tela "Como jogar" (a simulação animada)
     overlay.js          telas por cima do tabuleiro (vitória, fim, tempo)
     calendar.js         calendário do desafio diário
     rankingsView.js     tela de rankings
@@ -131,7 +141,7 @@ src/
     motion.js           durações das animações e "reduzir movimento"
     describe.js         descrição da grade em texto (leitores de tela)
   input/              CONTROLES
-    keyboard.js         setas, WASD e Ctrl+Z
+    keyboard.js         setas, WASD, Ctrl+Z e Esc/P (pausa)
     touch.js            swipe (deslizar o dedo)
   storage/
     storage.js          tudo que é salvo no localStorage

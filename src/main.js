@@ -39,6 +39,7 @@ import {
   TIMED_DURATION_MS,
   dailyShareText,
   dateKey,
+  formatTime,
   isValidDateKey,
   isValidRemainingTime,
   seedFromDateKey,
@@ -50,6 +51,7 @@ import { createRng, randomSeed } from './logic/random.js';
 import { createBoard, createTileElement } from './ui/board.js';
 import { createCalendar } from './ui/calendar.js';
 import { createCountdown } from './ui/countdown.js';
+import { createHowTo } from './ui/howTo.js';
 import { createHud } from './ui/hud.js';
 import { createOverlay } from './ui/overlay.js';
 import { createRankingsView } from './ui/rankingsView.js';
@@ -132,6 +134,20 @@ const calendar = createCalendar({
   next: $('calendar-next'),
 });
 
+const howTo = createHowTo({
+  board: $('howto-board'),
+  cells: $('howto-cells'),
+  tiles: $('howto-tiles'),
+  arrow: $('howto-arrow'),
+  badge: $('howto-badge'),
+  caption: $('howto-caption'),
+  score: $('howto-score'),
+  dots: $('howto-dots'),
+  prev: $('howto-prev'),
+  next: $('howto-next'),
+  play: $('howto-play'),
+});
+
 const rankingsView = createRankingsView(
   { tabs: $('ranking-tabs'), sizes: $('ranking-sizes'), body: $('ranking-body') },
   rankingData,
@@ -153,10 +169,18 @@ const board = createBoard({ board: boardElement, cells: $('cells'), tiles: $('ti
 // Timer que mostra a tela de vitória/derrota depois que as peças param.
 let overlayTimer = null;
 
+// Pausa: enquanto for true, as jogadas ficam bloqueadas e o tabuleiro coberto.
+// resumeClocks lembra quais relógios estavam correndo, para voltarem juntos.
+let paused = false;
+let resumeClocks = { stopwatch: false, countdown: false };
+
 // ------------------------------ Telas ------------------------------
 const screens = createScreens((name) => {
   // Saiu da tela do jogo: os relógios param e o progresso fica salvo.
   if (name !== 'game' && gameMode !== null) pauseClocks();
+  // A simulação do "Como jogar" só roda enquanto a tela está aberta.
+  if (name === 'howto') howTo.start();
+  else howTo.stop();
 
   if (name === 'play') renderPlayMenu();
   else if (name === 'daily') renderDailyScreen();
@@ -204,6 +228,7 @@ function save() {
  * Não desenha nada; quem desenha é showGame().
  */
 function loadMode(mode) {
+  paused = false;
   countdown.pause();
   stopwatch.pause();
   gameMode = mode;
@@ -300,6 +325,7 @@ function updateDailyHistory() {
 // ------------------------------ Ações ------------------------------
 function startNewGame() {
   if (gameMode === 'daily') return; // uma tentativa por dia
+  paused = false;
   // A partida abandonada conta se o jogador chegou a fazer pontos nela.
   if (state.score > 0) recordCurrentGame();
   const { state: fresh, spawned } = newGame(rng, state.size);
@@ -314,7 +340,7 @@ function startNewGame() {
 }
 
 function handleDirection(direction) {
-  if (screens.current !== 'game') return;
+  if (screens.current !== 'game' || paused) return;
   const wasWon = state.won;
   const result = applyMove(state, direction, rng);
   if (!result.changed) return; // movimento inválido: nada acontece
@@ -364,7 +390,7 @@ function handleTimeUp() {
 }
 
 function handleUndo() {
-  if (screens.current !== 'game' || gameMode !== 'classic' || !canUndo(state)) return;
+  if (screens.current !== 'game' || paused || gameMode !== 'classic' || !canUndo(state)) return;
   state = undo(state);
   save();
   board.render(state.grid);
@@ -377,6 +403,40 @@ function handleContinue() {
   state = continuePlaying(state);
   save();
   refreshOverlay();
+}
+
+// ------------------------------ Pausa ------------------------------
+/** Pausa (botão, Esc/P, ou o jogador saiu do app no meio da partida). */
+function pauseGame() {
+  if (screens.current !== 'game' || paused || !canPlay(state)) return;
+  paused = true;
+  resumeClocks = { stopwatch: stopwatch.running, countdown: countdown.running };
+  pauseClocks();
+  refreshHud();
+  refreshOverlay();
+  hud.announce('Jogo pausado.');
+}
+
+function resumeGame() {
+  if (!paused) return;
+  paused = false;
+  // Os relógios que estavam correndo voltam a correr na hora.
+  if (resumeClocks.stopwatch) stopwatch.start();
+  if (resumeClocks.countdown) countdown.start();
+  refreshHud();
+  refreshOverlay();
+  hud.announce('Jogo retomado.');
+}
+
+/** Esc / P: pausa ou, se já está pausado, continua. */
+function togglePause() {
+  if (paused) resumeGame();
+  else pauseGame();
+}
+
+function exitGame() {
+  paused = false; // ao voltar, a partida aparece normal; os relógios voltam na jogada
+  screens.go(menuHash());
 }
 
 function updateBestScore() {
@@ -460,8 +520,10 @@ function refreshHud() {
   hud.setScore(state.score);
   hud.setBest(bestScore);
   hud.setUndo({ visible: gameMode === 'classic', enabled: gameMode === 'classic' && canUndo(state) });
-  hud.setNewGameEnabled(gameMode !== 'daily');
+  hud.setNewGameEnabled(gameMode !== 'daily' && !paused);
   $('new-game').hidden = gameMode === 'daily';
+  $('pause').disabled = paused || !canPlay(state);
+  if (paused) $('undo').disabled = true;
 }
 
 function winTitle() {
@@ -479,7 +541,18 @@ function refreshOverlay(force = false) {
   const points = `${format(state.score)} pontos`;
   const menu = { label: 'Menu', onClick: () => screens.go(menuHash()) };
 
-  if (isWinScreen(state)) {
+  if (paused) {
+    const buttons = [{ label: 'Continuar', onClick: resumeGame }];
+    let text;
+    if (gameMode === 'daily') {
+      text = 'No desafio diário não dá para reiniciar: é uma tentativa por dia.';
+    } else {
+      buttons.push({ label: 'Reiniciar', onClick: startNewGame });
+      if (gameMode === 'timed') text = `Tempo restante: ${formatTime(countdown.remaining)}`;
+    }
+    buttons.push({ label: 'Sair', onClick: exitGame });
+    overlay.show(`${key}:paused`, { title: 'Pausado', text, buttons, solid: true });
+  } else if (isWinScreen(state)) {
     const buttons = [{ label: 'Continuar jogando', onClick: handleContinue }];
     let text;
     if (gameMode === 'daily') {
@@ -639,7 +712,8 @@ $('timed-card').addEventListener('click', () => startGame('timed'));
 $('daily-play').addEventListener('click', () => startGame('daily'));
 $('new-game').addEventListener('click', startNewGame);
 $('undo').addEventListener('click', handleUndo);
-listenKeyboard({ onDirection: handleDirection, onUndo: handleUndo });
+$('pause').addEventListener('click', pauseGame);
+listenKeyboard({ onDirection: handleDirection, onUndo: handleUndo, onPause: togglePause });
 listenSwipe(boardElement, handleDirection);
 
 // Aba escondida (trocou de app, minimizou): os relógios pausam e o progresso
@@ -647,7 +721,9 @@ listenSwipe(boardElement, handleDirection);
 // Ao voltar, se o dia virou, as telas do desafio passam para o dia de hoje.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (gameMode !== null) pauseClocks();
+    // Saiu do app no meio da partida: ao voltar, ela está pausada.
+    if (screens.current === 'game' && canPlay(state)) pauseGame();
+    else if (gameMode !== null) pauseClocks();
     return;
   }
   if (gameMode === 'daily' && dailyDate !== today() && screens.current === 'game') {
